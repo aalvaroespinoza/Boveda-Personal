@@ -1,0 +1,91 @@
+@font-face{font-family:Inter;src:url('/boveda-inter.woff2') format('woff2');font-style:normal;font-weight:400 600;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('/boveda-mono.woff2') format('woff2');font-style:normal;font-weight:400 600;font-display:swap}
+:focus-visible{outline:2px solid #a1a1aa;outline-offset:3px}
+html{-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none}
+.app-loading,.attachment-drop-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:color-mix(in srgb,#0a0a0c 88%,transparent);backdrop-filter:blur(8px)}
+.app-loading>div,.attachment-drop-overlay>div{display:grid;justify-items:center;gap:10px;padding:24px;max-width:min(88vw,24rem);border:1px solid #32323a;border-radius:10px;background:#111114;color:#f4f4f6;text-align:center;font-size:13px}
+.app-loading span:last-child,.attachment-drop-overlay span{color:#a1a1aa;font:11px 'JetBrains Mono',monospace}
+.loading-orbit{width:28px;height:28px;border:2px solid #32323a;border-top-color:#f4f4f6;border-radius:50%;animation:workspace-spin .8s linear infinite}
+.attachment-drop-overlay{z-index:70;border:2px dashed #f4f4f6;background:color-mix(in srgb,#0a0a0c 72%,transparent)}
+.attachment-drop-overlay i{width:28px;height:28px}.attachment-picker{cursor:pointer;width:max-content}.attachment-editor{max-height:calc(100dvh - 2rem);overflow-y:auto}.attachment-editor-header{display:flex;align-items:start;justify-content:space-between;gap:12px}.attachment-file{overflow-wrap:anywhere}.attachment-status{min-height:1.4em;font:11px 'JetBrains Mono',monospace}.attachment-status[data-state=working]::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border:1px solid #a1a1aa;border-top-color:#f4f4f6;border-radius:50%;animation:workspace-spin .8s linear infinite}.attachment-status[data-state=ready]{color:#a1a1aa}.attachment-save{background:#f4f4f6;color:#0a0a0c}.workspace-button.is-loading{position:relative;color:transparent;pointer-events:none}.workspace-button.is-loading::after{content:'';position:absolute;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;color:#a1a1aa;animation:workspace-spin .7s linear infinite}
+@keyframes workspace-spin{to{transform:rotate(360deg)}}
+[class~="text-[#63636E]"]{color:#81818b}
+.workspace-block{background:#111114;border:1px solid #222227;border-radius:8px;overflow:hidden}
+.workspace-section-title{padding:12px 16px;border-bottom:1px solid #222227;font-size:13px;font-weight:600}
+.workspace-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;border-bottom:1px solid #222227;font-size:13px;width:100%;text-align:left}
+.workspace-row:last-child{border-bottom:0}
+button.workspace-row:hover{background:#18181c}
+.workspace-row-content{display:grid;gap:3px;min-width:0}
+.workspace-row-content strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4f4f6;font-size:13px;line-height:1.25}
+.workspace-row-meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a1a1aa;font:11px 'JetBrains Mono',monospace}
+.workspace-card-kicker{color:#a1a1aa;font:11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.05em}
+.workspace-card-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#a1a1aa;font-size:13px;line-height:1.45}
+.workspace-card-action{color:#f4f4f6;font-size:12px}
+.workspace-empty{padding:16px;color:#a1a1aa;font:11px 'JetBrains Mono',monospace}
+.workspace-button{padding:6px 10px;border:1px solid #32323a;border-radius:6px;background:#18181c;color:#f4f4f6;font-size:12px}
+.workspace-button:hover{background:#222227}
+.workspace-button[aria-pressed=false]{opacity:.55}
+[hidden]{display:none!important}
+.workspace-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.workspace-field{background:#111114;border:1px solid #32323a;border-radius:6px;padding:6px 9px;color:#f4f4f6}
+.workspace-form{display:grid;gap:12px;padding:16px;font-size:12px;color:#a1a1aa}
+.workspace-form label{display:grid;min-width:0;gap:4px}
+.workspace-form .workspace-field{width:100%;min-width:0}
+.workspace-form .workspace-button{justify-self:start}
+.workspace-form .workspace-confirm{display:flex;align-items:center;gap:8px}
+.event-palette{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.event-palette legend{margin-bottom:6px}
+.workspace-form .event-palette label{display:flex;position:relative;align-items:center;gap:7px;padding:6px 10px;border:1px solid #32323a;border-radius:6px;color:#f4f4f6;cursor:pointer}
+.event-palette input{position:absolute;width:1px;height:1px;opacity:0}
+.event-palette label:has(:checked){background:#29292f;border-color:#a1a1aa}
+.event-palette label:has(:focus-visible){outline:2px solid #f4f4f6;outline-offset:2px}
+.event-swatch{width:10px;height:10px;flex:none;border-radius:50%;background:var(--swatch,transparent);box-shadow:inset 0 0 0 1px #ffffff30}
+.workspace-event{border-left:3px solid var(--context-color,#8e8e98);background:color-mix(in srgb,var(--context-color,#8e8e98) 9%,#111114)}
+.workspace-dialog{margin:auto;width:min(92vw,32rem);background:#111114;border:1px solid #32323a;border-radius:10px;color:#f4f4f6;padding:18px}
+.workspace-dialog::backdrop{background:#000b}
+.workspace-dialog p{margin:8px 0;color:#a1a1aa}
+.workspace-body{padding:12px 16px;font-size:13px;overflow-wrap:anywhere}
+.workspace-body p,.workspace-body pre{margin:.5em 0}
+.workspace-body pre{white-space:pre-wrap}
+.workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.workspace-section-title button{width:100%;text-align:left}
+.task-schedule{padding:12px;border:1px solid #32323a;border-radius:8px;background:#0a0a0c}
+.task-schedule-summary{margin:0;color:#a1a1aa;font:11px 'JetBrains Mono',monospace}
+.task-schedule-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.task-schedule-label{display:grid;gap:5px;color:#a1a1aa;font:11px 'JetBrains Mono',monospace;text-transform:uppercase}
+.task-schedule-label span{color:#81818b;text-transform:none}
+.task-time-presets{display:grid;gap:8px;padding-top:4px}
+.task-time-presets.is-highlighted{padding:9px;border:1px solid #f4f4f6;border-radius:6px}
+.task-time-presets button:disabled{opacity:.4;cursor:not-allowed}
+.agenda-now-marker{display:flex;align-items:center;gap:8px;padding:0 16px;color:#fb7185;font:11px 'JetBrains Mono',monospace;line-height:1}
+.agenda-now-marker span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.agenda-now-marker span::before{content:'';width:7px;height:7px;flex:none;border-radius:999px;background:#fb7185;box-shadow:0 0 0 3px color-mix(in srgb,#fb7185 18%,transparent)}
+.agenda-now-marker i{height:1px;min-width:0;flex:1;background:#fb7185;opacity:.85}
+@media(max-width:639px){.workspace-grid,.task-schedule-inputs{grid-template-columns:1fr}.workspace-row{padding:10px 12px}}
+@media(min-width:960px) and (max-width:1279px){
+  #view-agenda .grid.grid-cols-1.lg\:grid-cols-12{grid-template-columns:minmax(0,1.45fr) minmax(17rem,.85fr)!important}
+  #view-estudio #estudioGrid{min-height:calc(100dvh - 19rem)}
+  #projectsCardsGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #projectDetailScreen .workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px) and (pointer:coarse){
+  #bottomNav{gap:8px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));overflow-x:auto;justify-content:flex-start;scroll-snap-type:x proximity}
+  #bottomNav .nav-bottom-item{min-width:46px;flex:1 0 46px;scroll-snap-align:start}
+  #bottomNav .nav-bottom-item span{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Touch target mínimo en dispositivos táctiles — WCAG 2.5.5 */
+@media(pointer:coarse){
+  .workspace-button,.workspace-field,select.workspace-field{min-block-size:44px}
+  .workspace-row{min-block-size:52px}
+  .event-palette label{min-block-size:44px;padding:8px 12px}
+}
+
+/* Logotipo animado "Bóveda Personal" */
+.brand-wordmark{display:block;height:14px;width:auto;max-width:100%;overflow:visible;color:#f4f4f6}
+.brand-wordmark path{fill:currentColor;stroke:currentColor;stroke-width:128;stroke-linejoin:round;stroke-linecap:round}
+.js .brand-wordmark{opacity:0}
+.js .brand-wordmark.is-ready{opacity:1}
+@media (prefers-reduced-motion:reduce){.js .brand-wordmark{opacity:1}}

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import DataError from '@/components/DataError';
 import EmptyState from '@/components/EmptyState';
 import Panel from '@/components/Panel';
@@ -64,7 +65,7 @@ export default async function ProyectosPage() {
           {projects.length ? (
             <div className="project-list">
               {projects.map((project) => (
-                <article key={project.id} className="project-card">
+                <Link key={project.id} href={`/proyectos/${project.id}`} className="project-card project-card-link">
                   <div className="project-card-head">
                     <h3>{project.title}</h3>
                     <StatusBadge
@@ -100,7 +101,8 @@ export default async function ProyectosPage() {
                       ↳ Próximo paso: {project.next_step}
                     </div>
                   ) : null}
-                </article>
+                  <span className="card-open">Abrir detalle →</span>
+                </Link>
               ))}
             </div>
           ) : (

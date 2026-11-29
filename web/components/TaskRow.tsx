@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   formatDate,
@@ -53,7 +54,7 @@ export default function TaskRow({
   }
 
   return (
-    <div className={`row task-row${isDone ? ' is-done' : ''}`}>
+    <div id={`tarea-${task.id}`} className={`row task-row${isDone ? ' is-done' : ''}`}>
       <button
         type="button"
         className={`check${isDone ? ' checked' : ''}`}
@@ -66,7 +67,9 @@ export default function TaskRow({
       </button>
 
       <div className="row-main">
-        <div className="row-title">{task.title}</div>
+        <Link className="row-title task-title-link" href={`/tareas?task=${task.id}`}>
+          {task.title}
+        </Link>
 
         <div className="row-meta">
           {task.due_date ? (

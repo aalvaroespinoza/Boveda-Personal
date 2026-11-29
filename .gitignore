@@ -1,4 +1,10 @@
 
 .obsidian/plugins/
 
+__pycache__/
+*.py[cod]
+
+# Artefactos locales de compilación de la aplicación Rust.
+apps/boveda-desktop/target/
+
 .obsidian/plugins/

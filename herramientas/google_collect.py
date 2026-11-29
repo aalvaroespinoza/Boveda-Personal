@@ -51,7 +51,13 @@ def escape(value):
 
 def calendar(s, now):
     events = get(s, 'https://www.googleapis.com/calendar/v3/calendars/primary/events', timeMin=now.isoformat(), timeMax=(now + timedelta(days=7)).isoformat(), singleEvents='true', orderBy='startTime', maxResults=100).get('items', [])
-    return [{'title': e.get('summary', '(sin título)'), 'start': e.get('start', {}).get('dateTime', e.get('start', {}).get('date', '')), 'url': e.get('htmlLink', ''), 'id': e['id']} for e in events if e.get('status') != 'cancelled']
+    return [{'title': e.get('summary', '(sin título)'),
+             'start': e.get('start', {}).get('dateTime', e.get('start', {}).get('date', '')),
+             'end': e.get('end', {}).get('dateTime', e.get('end', {}).get('date', '')),
+             'color_id': e.get('colorId', ''),
+             'description': e.get('description', ''),
+             'url': e.get('htmlLink', ''), 'id': e['id']}
+            for e in events if e.get('status') != 'cancelled']
 
 def gmail(s, config):
     ids = get(s, 'https://gmail.googleapis.com/gmail/v1/users/me/messages', q='is:unread in:inbox -category:promotions', maxResults=40).get('messages', [])

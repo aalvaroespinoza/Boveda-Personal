@@ -1,0 +1,13 @@
+[package]
+name = "boveda-desktop"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rfd = "0.18.0"
+tao = "0.38.0"
+wry = "0.58.2"
+
+[build-dependencies]
+winres = "0.1.12"

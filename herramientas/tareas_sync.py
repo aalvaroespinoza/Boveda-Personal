@@ -126,6 +126,11 @@ def main():
     list_id = selected['id']
     url = f'{API}/lists/{quote(list_id)}/tasks'
     remote = {item['id']: item for item in all_tasks(session, list_id)}
+    linked = {}
+    for item in remote.values():
+        for line in item.get('notes', '').splitlines():
+            if line.startswith(MARKER + ' '):
+                linked.setdefault(line[len(MARKER) + 1:], []).append(item)
     old_state = json.loads(STATE.read_text(encoding='utf-8')) if STATE.exists() else {}
     new_state = dict(old_state)
     conflicts = []
@@ -135,7 +140,16 @@ def main():
         local = local_data(path)
         gid = local['google_id']
         if not gid:
-            created = request(session, 'POST', url, json=remote_payload(local))
+            candidates = linked.get(local['path'], [])
+            if len(candidates) > 1:
+                seen.update(item['id'] for item in candidates)
+                conflicts.append(f'{path.name}: más de una tarea de Google tiene el vínculo local')
+                continue
+            created = candidates[0] if candidates else request(session, 'POST', url, json=remote_payload(local))
+            if candidates and comparable(local) != remote_data(created):
+                seen.add(created['id'])
+                conflicts.append(f'{path.name}: ya existe una tarea vinculada en Google con otros datos')
+                continue
             update_local(path, created)
             new_state[created['id']] = comparable(local)
             seen.add(created['id'])
@@ -164,7 +178,7 @@ def main():
         if merged != remote_cmp:
             payload = remote_payload({**local, **merged}, item.get('notes', ''))
             item = request(session, 'PATCH', f'{url}/{quote(gid)}', json=payload)
-        if merged != local_cmp:
+        if merged != local_cmp or prop(local['body'], 'estado') == 'pendiente_sincronizacion':
             update_local(path, item)
         new_state[gid] = merged
     for gid, item in remote.items():
@@ -192,7 +206,9 @@ def main():
             path.unlink()
             raise
         new_state[gid] = remote_data(item)
-    STATE.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding='utf-8')
+    pending_state = STATE.with_suffix('.tmp')
+    pending_state.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding='utf-8')
+    pending_state.replace(STATE)
     report = ROOT / '08 Automatizacion' / 'Conflictos de tareas.md'
     report.parent.mkdir(parents=True, exist_ok=True)
     if conflicts:

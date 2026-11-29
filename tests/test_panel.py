@@ -1,6 +1,8 @@
 import importlib.util
 import unittest
+from tempfile import TemporaryDirectory
 from pathlib import Path
+from unittest.mock import patch
 
 
 PANEL = Path(__file__).resolve().parents[1] / 'herramientas' / 'panel.py'
@@ -27,6 +29,39 @@ class PanelFinanceTests(unittest.TestCase):
             {'fecha': '2026-12-03', 'tipo': 'transferencia', 'cuenta_origen': 'A', 'cuenta_destino': 'B', 'importe_centavos': '400'},
         ]
         self.assertEqual(panel.balances(openings, moves), {'A': 800, 'B': 600})
+
+
+class PanelAttachmentTests(unittest.TestCase):
+    class Handler:
+        def __init__(self):
+            self.response = None
+
+        def send(self, status, data):
+            self.response = (status, data)
+
+    def test_attachment_creates_original_and_complete_note(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / '02 Proyectos').mkdir(parents=True)
+            handler = self.Handler()
+            payload = {
+                'title': 'Clase de redes', 'project': '', 'content_base64': 'iVBORw0KGgo=',
+                'description': 'Modelo OSI y capas.', 'status': 'revisado',
+                'origin': 'Foto del cuaderno', 'reviewed': '2026-11-27',
+                'sources': 'Clase presencial\nRFC 1122', 'transcription_status': 'pendiente',
+            }
+            with patch.object(panel, 'ROOT', root):
+                panel.Handler.attachment(handler, payload)
+            status, result = handler.response
+            self.assertEqual(status, 201)
+            attachment = root / result['attachment']
+            note = root / result['note']
+            self.assertEqual(attachment.read_bytes(), b'\x89PNG\r\n\x1a\n')
+            body = note.read_text(encoding='utf-8')
+            self.assertIn('estado: revisado', body)
+            self.assertIn('Foto del cuaderno', body)
+            self.assertIn('Modelo OSI y capas.', body)
+            self.assertIn('RFC 1122', body)
 
 
 if __name__ == '__main__':

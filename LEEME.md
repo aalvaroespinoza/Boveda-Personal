@@ -34,9 +34,9 @@ El panel local también permite registrar saldos iniciales, gastos, ingresos, tr
 
 El conciliador está en `herramientas/tareas_sync.py`. El proyecto existente **LifeOS Tasks** tiene habilitadas Google Tasks, Calendar, Gmail y YouTube Data API. El JSON del cliente OAuth de escritorio quedó en `%LOCALAPPDATA%\ObsidianPersonalSync\client_secret.json`, fuera de la bóveda. Google Tasks ya está autorizado: la primera conciliación creó/seleccionó la lista `Obsidian Personal` y terminó sin conflictos; no tocó las demás listas. Las dependencias Python están instaladas.
 
-La tarea de Windows `Obsidian Personal - Google Tasks` ejecuta `python herramientas/tareas_sync.py` cada 15 minutos con la sesión activa. Una ejecución programada terminó con resultado 0. Si Windows está apagado, la conciliación espera hasta el próximo inicio. Los conflictos quedan en `08 Automatizacion/Conflictos de tareas.md`. El 26 de noviembre se comprobó el ida y vuelta real: dos tareas de prueba, una creada en Obsidian y otra en Google, llegaron al otro lado y su finalización se reflejó en ambos sentidos sin conflictos. Se conservaron completadas como registro de la prueba.
+Google Tasks se concilia únicamente de forma manual desde el botón secundario **Sincronizar Tasks** en “Tareas y eventos”. Los conflictos quedan en `08 Automatizacion/Conflictos de tareas.md`. El 26 de noviembre se comprobó el ida y vuelta real: dos tareas de prueba, una creada en Obsidian y otra en Google, llegaron al otro lado y su finalización se reflejó en ambos sentidos sin conflictos. Se conservaron completadas como registro de la prueba.
 
-El resumen local ya está programado en Windows a las 08:00 y el respaldo ZIP a las 20:00, con la sesión del usuario activa. Las tareas se llaman `Obsidian Personal - Resumen diario` y `Obsidian Personal - Respaldo`. La conciliación de Google Tasks se ejecuta cada 15 minutos; todavía falta probar una tarea real creada desde cada lado.
+El resumen local ya está programado en Windows a las 08:00 y el respaldo ZIP a las 20:00, con la sesión del usuario activa. Las tareas se llaman `Obsidian Personal - Resumen diario` y `Obsidian Personal - Respaldo`; se ejecutan ocultas con `pythonw.exe`. Google Tasks no tiene tarea automática.
 
 `herramientas/google_collect.py` ya está autorizado para leer Calendar, Gmail y YouTube. Gmail solo lee encabezados de hasta 40 mensajes no leídos y sugiere categorías; no modifica ni envía correo. Calendar lee la próxima semana; YouTube busca material de interés. Guarda la captura en `08 Automatizacion/Entradas`. La primera captura real no tuvo errores. La tarea `Obsidian Personal - Fuentes Google` se ejecuta diariamente a las 08:05 con la sesión activa y pasó una ejecución programada. El panel se inicia con `python herramientas/panel.py` y se abre en `http://127.0.0.1:4320`. Solo escucha en el equipo local; la ruta móvil pasa por Tailscale Serve privado.
 
@@ -44,7 +44,7 @@ El panel ya está activo en Windows y arranca con la sesión mediante un acceso 
 
 Desde el panel se pueden crear proyectos con resultado, estado y próximo paso, y asociar tareas nuevas a ellos. La nota de tarea conserva un enlace de Obsidian al proyecto; el panel muestra su nombre y contexto.
 
-El panel también admite una foto o PDF de hasta 8 MB de un apunte. Guarda el archivo original en `07 Adjuntos/Entrada` y crea una nota vinculada en `01 Entrada`, con la transcripción marcada como pendiente. Se probó con un archivo simulado; falta probar cámara y sincronización en los dispositivos reales.
+El panel admite JPG, PNG, HEIC o PDF de hasta 8 MB. Al elegir o soltar un archivo abre un editor de nota con título prellenado, descripción, proyecto y configuración completa antes de guardar. Conserva el original en `07 Adjuntos/Entrada` y crea la nota vinculada en `01 Entrada`; cancelar no escribe archivos. Se probó con un archivo simulado; falta probar cámara y arrastre en los dispositivos reales.
 
 ## Web · Vercel y Supabase
 

@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bóveda Personal · Área de Trabajo Personal</title>
+  <meta name="description" content="Agenda, tareas, notas, estudio y finanzas de la bóveda personal." />
+  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Bóveda" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="/boveda-tailwind.js"></script>
+  <script src="/boveda-lucide.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/boveda-adapter.css"><style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #0A0A0C;
+      color: #F4F4F6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      color-scheme: dark;
+    }
+
+    /* =========================================================
+       SAFE-AREA (iPhone 15 / Dynamic Island / notch)
+       ========================================================= */
+    /* Sidebar fija: considera notch lateral en modo landscape */
+    #appSidebar {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Topbar fija: Dynamic Island / status bar */
+    header.sticky {
+      padding-top: env(safe-area-inset-top, 0px);
+      height: calc(3.5rem + env(safe-area-inset-top, 0px));
+    }
+
+    /* La cabecera participa del flujo: no requiere una segunda compensación. */
+    .lg\:pl-\[248px\] {
+      padding-top: 0;
+    }
+
+    /* Bottom nav bar (solo móvil / small tablet — ver abajo) */
+    #bottomNav {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+      padding-left:  max(0px, env(safe-area-inset-left, 0px));
+      padding-right: max(0px, env(safe-area-inset-right, 0px));
+    }
+
+    /* Scroll no queda tapado por bottom nav */
+    html {
+      scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* =========================================================
+       TOUCH TARGETS MÍNIMOS (WCAG 2.5.5 — 44×44px en táctil)
+       ========================================================= */
+    @media (pointer: coarse) {
+      :where(button, select, [role="button"],
+             input[type="date"], input[type="time"],
+             input[type="text"], input[type="number"],
+             a.workspace-button, .workspace-button,
+             .nav-item, .nav-bottom-item) {
+        min-block-size: 44px;
+        min-inline-size: 44px;
+      }
+    }
+
+    /* =========================================================
+       RAIL LATERAL — iPhone / small tablet (< 768px)
+       Navegación permanente, compacta y táctil.
+       ========================================================= */
+    #bottomNav {
+      display: none;
+    }
+
+    @media (max-width: 767px) and (pointer: coarse) {
+      html, body { max-width: 100%; overflow-x: clip; }
+      #appSidebar {
+        display: flex !important;
+        width: 3.5rem !important;
+        transform: translateX(0) !important;
+        overflow-y: auto;
+        transition: width 180ms ease-out, box-shadow 180ms ease-out;
+      }
+      #appSidebar.mobile-nav-expanded { width: min(19rem, calc(100vw - 0.75rem)) !important; box-shadow: 12px 0 28px rgba(0, 0, 0, 0.35); }
+      #mobileSidebarBackdrop { left: 3.5rem; background: rgba(0, 0, 0, 0.56); }
+
+      #appSidebar .brand-wordmark,
+      #appSidebar .brand-wordmark + div,
+      #appSidebar .mobile-sidebar-dismiss,
+      #appSidebar nav > div > div,
+      #appSidebar .nav-item [id^="badge"],
+      #appSidebar > div:last-child,
+      #bottomNav,
+      #mobileSidebarBackdrop,
+      #mobile-sidebar-toggle {
+        display: none !important;
+      }
+
+      #appSidebar .nav-item {
+        justify-content: center;
+        padding-inline: 0;
+      }
+
+      #appSidebar .nav-item > span:first-child > span:last-child {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      #appSidebar nav {
+        padding-inline: 0.5rem;
+        gap: 0.5rem;
+      }
+      #appSidebar.mobile-nav-expanded .brand-wordmark { display: block !important; }
+      #appSidebar.mobile-nav-expanded .brand-wordmark + div,
+      #appSidebar.mobile-nav-expanded .mobile-sidebar-dismiss { display: flex !important; }
+      #appSidebar.mobile-nav-expanded nav > div > div,
+      #appSidebar.mobile-nav-expanded > div:last-child { display: block !important; }
+      #appSidebar.mobile-nav-expanded .nav-item { justify-content: space-between; padding-inline: 0.625rem; }
+      #appSidebar.mobile-nav-expanded .nav-item > span:first-child > span:last-child { position: static; width: auto; height: auto; padding: initial; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+      #appSidebar.mobile-nav-expanded nav { padding-inline: 0.75rem; gap: 1.5rem; }
+
+      /* El contenido conserva el ancho disponible junto al rail. */
+      .lg\:pl-\[248px\] {
+        min-width: 0;
+        max-width: 100%;
+        padding-left: 3.5rem !important;
+        padding-bottom: 0;
+      }
+
+      header.sticky { left: auto; }
+      main { min-width: 0; overflow-x: clip; padding: 1rem 0.75rem; }
+      #topbar-actions { gap: 0.5rem; }
+      #command-palette-trigger { width: 2.75rem; padding-inline: 0; }
+      #command-palette-trigger > span > span, #command-palette-trigger kbd, #quick-task-trigger > span, #scratchpad-trigger > span { display: none; }
+    }
+
+    /* =========================================================
+       TABLET WORKSPACE (768px – 1279px)
+       Navegación compacta, pero con etiquetas legibles.
+       ========================================================= */
+    @media (min-width: 768px) and (max-width: 1279px) {
+      #appSidebar {
+        width: 192px !important;
+        transform: translateX(0) !important;
+        overflow-y: auto;
+      }
+
+      /* Conserva las etiquetas; reduce únicamente información repetida. */
+      #appSidebar nav .px-2\.5.pb-1,
+      #appSidebar .nav-item [id^="badge"] { display: none !important; }
+
+      #appSidebar .nav-item {
+        padding: 9px 12px;
+        border-radius: 8px;
+        margin: 0 8px;
+      }
+      #mobile-sidebar-toggle, #mobileSidebarBackdrop, #appSidebar .mobile-sidebar-dismiss { display: none !important; }
+
+      /* La aplicación conserva una composición estable junto a la barra. */
+      .lg\:pl-\[248px\] {
+        padding-left: 192px !important;
+      }
+    }
+
+    /* =========================================================
+       TABLET LANDSCAPE: espacio de trabajo dividido
+       ========================================================= */
+    @media (min-width: 960px) and (max-width: 1279px) {
+      #view-agenda .grid.grid-cols-1.lg\:grid-cols-12 {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(17rem, .85fr);
+        gap: 1rem;
+      }
+      #view-agenda .lg\:col-span-8 { grid-column: 1; }
+      #view-agenda .lg\:col-span-4 { grid-column: 2; }
+    }
+
+    /* =========================================================
+       TABLET LANDSCAPE: Inicio en dos paneles útiles
+       ========================================================= */
+    @media (min-width: 960px) and (max-width: 1279px) {
+      #view-inicio .grid.grid-cols-1.lg\:grid-cols-12 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      #inicioTasksPanel { grid-column: 1; grid-row: 1; }
+      #inicioAgendaPanel { grid-column: 2; grid-row: 1; }
+    }
+
+    /* =========================================================
+       BODY: sin pb-* del main en móvil (ya lo gestiona bottom nav padding)
+       ========================================================= */
+    @media (max-width: 767px) {
+      main { padding: 1rem 0.75rem; }
+    }
+
+    /* =========================================================
+       DYNAMIC VIEWPORT HEIGHT — reemplaza min-h-screen con dvh
+       ========================================================= */
+    .min-h-screen { min-block-size: 100dvh; }
+
+    /* =========================================================
+       SCROLLBARS oscuras
+       ========================================================= */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0A0A0C; }
+    ::-webkit-scrollbar-thumb { background: #222227; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #32323A; }
+
+    /* Ocultar flechas nativas de input number */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* Inicio ofrece contexto primero: la navegación queda como tirador hasta invocarla. */
+    #inicioSidebarHandle { display: none; }
+    @media (min-width: 768px) {
+      .home-sidebar-retracted #appSidebar {
+        transform: translateX(calc(-100% + 14px)) !important;
+        box-shadow: none;
+      }
+      .home-sidebar-retracted #appShell { padding-left: 0.875rem !important; }
+      #inicioSidebarHandle {
+        display: grid;
+        place-items: center;
+        position: fixed;
+        z-index: 50;
+        left: 0;
+        top: 50%;
+        width: 14px;
+        height: 64px;
+        transform: translateY(-50%);
+        border: 1px solid #32323a;
+        border-left: 0;
+        border-radius: 0 6px 6px 0;
+        background: #111114;
+        color: #a1a1aa;
+        opacity: 0;
+        transition: opacity 180ms ease-out, background-color 180ms ease-out;
+      }
+      .home-sidebar-retracted #inicioSidebarHandle { opacity: 1; }
+      #inicioSidebarHandle:hover, #inicioSidebarHandle:focus-visible { background: #18181c; color: #f4f4f6; outline: none; }
+      #inicioSidebarHandle:focus-visible { box-shadow: 0 0 0 2px #d6dedf; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #appSidebar, #inicioSidebarHandle { transition-duration: 0ms !important; }
+    }
+
+    /* Tarjetas de Inicio: estados compactos, legibles y con respuesta táctil. */
+    .home-card { transition: transform 180ms ease-out, border-color 180ms ease-out, background-color 180ms ease-out, opacity 180ms ease-out; }
+    .home-card:hover, .home-card:focus-within { transform: translateY(-2px); border-color: #4a4a53; background-color: #18181c; }
+    .home-card.home-card-entering { animation: home-card-in 300ms both; animation-delay: calc(var(--home-card-index, 0) * 35ms); }
+    .home-card.home-card-leaving { animation: home-card-out 150ms both; }
+    @keyframes home-card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes home-card-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-5px); } }
+    .home-panel-trigger { width: 100%; text-align: left; }
+    .home-panel-trigger:focus-visible { outline: 2px solid #d6dedf; outline-offset: -3px; }
+    @media (min-width: 768px) and (max-width: 959px) {
+      #view-inicio .grid.grid-cols-1.lg\:grid-cols-12 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      #inicioTasksPanel { grid-column: 1; grid-row: 1; }
+      #inicioAgendaPanel { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 767px) {
+      #view-inicio { gap: 1rem; }
+      #view-inicio .grid.grid-cols-1.lg\:grid-cols-12 { gap: 1rem; }
+      #inicioTasksPanel { order: 1; }
+      #inicioAgendaPanel { order: 2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .home-card, .home-card.home-card-entering, .home-card.home-card-leaving { animation: none; transition-duration: 0ms; }
+    }
+
+    svg.lucide { flex-shrink: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0A0A0C] text-[#F4F4F6] selection:bg-[#222227] selection:text-[#F4F4F6]">
+
+  <!-- BACKDROP SIDEBAR MÓVIL -->
+  <div
+    id="mobileSidebarBackdrop"
+    onclick="closeMobileSidebar()"
+    class="fixed inset-0 z-30 bg-black/75 hidden lg:hidden"
+  ></div>
+
+  <button id="inicioSidebarHandle" type="button" onclick="toggleInicioSidebar()" aria-label="Mostrar navegación" aria-controls="appSidebar" aria-expanded="false" title="Mostrar navegación (Ctrl+Mayús+B)">
+    <i data-lucide="chevron-right" class="w-3 h-3"></i>
+  </button>
+
+  <!-- ======================================================================= -->
+  <!-- 1. BARRA LATERAL FIJA (248PX)                                           -->
+  <!-- ======================================================================= -->
+  <aside
+    id="appSidebar"
+    class="fixed inset-y-0 left-0 z-40 w-[248px] bg-[#0A0A0C] border-r border-[#222227] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out"
+    aria-label="Navegación principal"
+  >
+    <!-- Cabecera de Marca -->
+    <div class="h-14 px-4 border-b border-[#222227] flex items-center justify-between shrink-0">
+      <button id="mobile-navigation-toggle" onclick="toggleMobileNavigation(event)" class="flex items-center gap-2.5 text-left group" aria-label="Abrir navegación" aria-expanded="false">
+        <div class="w-7 h-7 rounded-md bg-[#111114] border border-[#222227] group-hover:border-[#32323A] flex items-center justify-center transition-colors">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-[#F4F4F6]"></i>
+        </div>
+        <div>
+          <svg
+            id="brandWordmark"
+            class="brand-wordmark"
+            viewBox="119.8 -1596.6 16343.0 1649.8"
+            role="img"
+            aria-label="Bóveda Personal"
+            focusable="false"
+          >
+            <path d="M149.8 0.0V-1490.0H720.2Q881.3 -1490.0 988.0 -1439.2Q1094.7 -1388.4 1147.6 -1301.1Q1200.6 -1213.7 1200.6 -1103.3Q1200.6 -1012.3 1165.8 -947.8Q1131.1 -883.4 1072.4 -843.3Q1013.6 -803.2 940.7 -785.6V-770.9Q1020.1 -767.2 1092.8 -723.1Q1165.6 -678.9 1212.1 -598.8Q1258.6 -518.7 1258.6 -406.0Q1258.6 -290.4 1202.9 -198.4Q1147.3 -106.4 1034.8 -53.2Q922.2 0.0 751.3 0.0ZM416.8 -223.4H709.2Q856.9 -223.4 922.5 -280.4Q988.1 -337.3 988.1 -426.0Q988.1 -493.1 955.1 -546.5Q922.2 -600.0 861.7 -631.2Q801.2 -662.3 717.8 -662.3H416.8ZM416.8 -854.7H686.5Q756.8 -854.7 812.9 -880.8Q869.1 -906.9 901.7 -955.1Q934.3 -1003.2 934.3 -1069.0Q934.3 -1155.6 873.3 -1211.8Q812.3 -1268.0 692.5 -1268.0H416.8Z" />
+            <path d="M1973.1 22.6Q1810.3 22.6 1690.2 -49.6Q1570.1 -121.8 1504.5 -251.6Q1438.9 -381.4 1438.9 -553.4Q1438.9 -727.4 1504.5 -857.5Q1570.1 -987.6 1690.2 -1059.8Q1810.3 -1132.0 1973.1 -1132.0Q2136.5 -1132.0 2256.6 -1059.8Q2376.6 -987.6 2442.2 -857.5Q2507.8 -727.4 2507.8 -553.4Q2507.8 -381.4 2442.2 -251.6Q2376.6 -121.8 2256.6 -49.6Q2136.5 22.6 1973.1 22.6ZM1973.1 -188.5Q2064.1 -188.5 2124.3 -237.5Q2184.6 -286.5 2214.2 -369.5Q2243.8 -452.4 2243.8 -554.2Q2243.8 -656.9 2214.2 -740.0Q2184.6 -823.0 2124.3 -872.0Q2064.1 -921.0 1973.1 -921.0Q1882.3 -921.0 1822.6 -872.0Q1762.8 -823.0 1733.2 -740.3Q1703.6 -657.5 1703.6 -554.2Q1703.6 -452.4 1733.2 -369.5Q1762.8 -286.5 1822.6 -237.5Q1882.3 -188.5 1973.1 -188.5ZM1873.9 -1261.1 2013.2 -1566.6H2265.7L2063.0 -1261.1Z" />
+            <path d="M3014.4 0.0 2597.9 -1118.0H2875.9L3080.4 -510.1Q3116.2 -403.5 3142.0 -295.2Q3167.8 -187.0 3195.4 -75.8H3130.4Q3157.6 -187.0 3183.2 -295.0Q3208.8 -403.1 3243.7 -510.1L3446.8 -1118.0H3722.6L3305.3 0.0Z" />
+            <path d="M4354.6 22.6Q4186.5 22.6 4064.7 -48.2Q3942.8 -118.9 3877.4 -247.9Q3811.9 -376.9 3811.9 -552.2Q3811.9 -724.5 3876.6 -855.0Q3941.3 -985.4 4059.6 -1058.7Q4178.0 -1132.0 4337.6 -1132.0Q4440.2 -1132.0 4532.5 -1098.9Q4624.8 -1065.8 4696.2 -997.1Q4767.6 -928.3 4808.5 -821.7Q4849.4 -715.0 4849.4 -567.6V-486.5H3934.6V-663.0H4719.6L4598.2 -610.6Q4598.2 -705.4 4568.9 -776.9Q4539.6 -848.4 4482.1 -888.2Q4424.5 -928.1 4339.0 -928.1Q4253.5 -928.1 4193.4 -887.6Q4133.2 -847.1 4101.7 -779.5Q4070.2 -711.8 4070.2 -629.1V-506.9Q4070.2 -400.9 4106.2 -328.1Q4142.2 -255.2 4207.2 -218.3Q4272.3 -181.4 4358.1 -181.4Q4415.1 -181.4 4461.7 -197.7Q4508.4 -214.0 4542.0 -246.3Q4575.6 -278.7 4593.3 -326.4L4832.1 -276.9Q4805.4 -187.2 4740.2 -119.7Q4674.9 -52.3 4577.3 -14.9Q4479.7 22.6 4354.6 22.6Z" />
+            <path d="M5484.0 20.4Q5352.2 20.4 5247.5 -47.5Q5142.9 -115.5 5082.9 -244.4Q5022.9 -373.3 5022.9 -556.7Q5022.9 -743.1 5084.3 -871.5Q5145.7 -999.9 5250.2 -1066.0Q5354.6 -1132.0 5483.2 -1132.0Q5582.8 -1132.0 5646.3 -1098.7Q5709.8 -1065.4 5747.1 -1019.0Q5784.5 -972.6 5803.6 -932.9H5814.7V-1490.0H6074.6V0.0H5820.0V-177.0H5803.6Q5783.8 -136.6 5745.6 -90.8Q5707.4 -45.0 5644.2 -12.3Q5580.9 20.4 5484.0 20.4ZM5554.6 -193.5Q5639.6 -193.5 5698.8 -239.5Q5758.0 -285.4 5788.8 -367.4Q5819.6 -449.5 5819.6 -558.0Q5819.6 -667.2 5789.1 -747.9Q5758.7 -828.5 5699.5 -873.3Q5640.3 -918.1 5554.6 -918.1Q5466.9 -918.1 5407.8 -871.4Q5348.6 -824.6 5318.8 -743.4Q5289.0 -662.1 5289.0 -558.0Q5289.0 -453.6 5319.1 -371.1Q5349.2 -288.5 5408.7 -241.0Q5468.2 -193.5 5554.6 -193.5Z" />
+            <path d="M6662.5 23.1Q6556.1 23.1 6471.1 -15.3Q6386.0 -53.6 6336.8 -128.8Q6287.6 -204.0 6287.6 -314.4Q6287.6 -409.0 6323.1 -470.8Q6358.6 -532.6 6419.4 -569.6Q6480.2 -606.6 6556.3 -625.6Q6632.4 -644.6 6713.6 -653.1Q6811.4 -664.0 6872.1 -672.0Q6932.8 -680.1 6961.5 -698.0Q6990.2 -715.9 6990.2 -753.7V-759.0Q6990.2 -814.2 6967.9 -852.4Q6945.7 -890.7 6902.4 -911.1Q6859.0 -931.5 6795.0 -931.5Q6730.2 -931.5 6682.5 -911.6Q6634.9 -891.6 6604.8 -859.7Q6574.7 -827.8 6560.6 -790.6L6319.6 -840.0Q6352.9 -939.1 6421.9 -1003.6Q6491.0 -1068.2 6586.7 -1100.1Q6682.4 -1132.0 6794.0 -1132.0Q6872.7 -1132.0 6953.2 -1113.3Q7033.7 -1094.6 7100.9 -1051.0Q7168.1 -1007.4 7209.1 -933.2Q7250.1 -859.0 7250.1 -747.4V0.0H7001.4V-154.2H6990.9Q6966.5 -106.5 6922.5 -66.1Q6878.5 -25.7 6814.0 -1.3Q6749.6 23.1 6662.5 23.1ZM6729.1 -170.1Q6809.7 -170.1 6868.4 -201.9Q6927.2 -233.7 6959.4 -286.5Q6991.6 -339.2 6991.6 -401.1V-533.4Q6978.8 -523.0 6948.6 -514.1Q6918.5 -505.2 6880.7 -498.3Q6842.9 -491.4 6806.7 -486.4Q6770.5 -481.4 6745.2 -478.1Q6686.7 -470.4 6639.9 -452.0Q6593.1 -433.6 6566.3 -401.1Q6539.5 -368.7 6539.5 -317.3Q6539.5 -269.0 6564.1 -236.3Q6588.7 -203.6 6631.4 -186.8Q6674.0 -170.1 6729.1 -170.1Z" />
+            <path d="M8053.8 0.0V-1490.0H8611.3Q8782.4 -1490.0 8899.2 -1425.8Q9016.0 -1361.6 9075.9 -1250.2Q9135.8 -1138.9 9135.8 -996.6Q9135.8 -853.8 9075.4 -742.8Q9015.0 -631.7 8897.2 -567.9Q8779.4 -504.1 8606.9 -504.1H8237.6V-724.0H8571.6Q8673.0 -724.0 8737.5 -759.1Q8801.9 -794.2 8832.4 -855.9Q8863.0 -917.6 8863.0 -996.6Q8863.0 -1076.3 8832.4 -1137.1Q8801.9 -1198.0 8737.2 -1232.2Q8672.4 -1266.5 8570.3 -1266.5H8320.8V0.0Z" />
+            <path d="M9841.6 22.6Q9673.5 22.6 9551.7 -48.2Q9429.8 -118.9 9364.4 -247.9Q9298.9 -376.9 9298.9 -552.2Q9298.9 -724.5 9363.6 -855.0Q9428.3 -985.4 9546.6 -1058.7Q9665.0 -1132.0 9824.6 -1132.0Q9927.2 -1132.0 10019.5 -1098.9Q10111.8 -1065.8 10183.2 -997.1Q10254.6 -928.3 10295.5 -821.7Q10336.4 -715.0 10336.4 -567.6V-486.5H9421.6V-663.0H10206.6L10085.2 -610.6Q10085.2 -705.4 10055.9 -776.9Q10026.6 -848.4 9969.1 -888.2Q9911.5 -928.1 9826.0 -928.1Q9740.5 -928.1 9680.4 -887.6Q9620.2 -847.1 9588.7 -779.5Q9557.2 -711.8 9557.2 -629.1V-506.9Q9557.2 -400.9 9593.2 -328.1Q9629.2 -255.2 9694.2 -218.3Q9759.3 -181.4 9845.1 -181.4Q9902.1 -181.4 9948.7 -197.7Q9995.4 -214.0 10029.0 -246.3Q10062.6 -278.7 10080.3 -326.4L10319.1 -276.9Q10292.4 -187.2 10227.2 -119.7Q10161.9 -52.3 10064.3 -14.9Q9966.7 22.6 9841.6 22.6Z" />
+            <path d="M10558.8 0.0V-1118.0H10810.6V-930.9H10822.6Q10853.2 -1028.1 10928.1 -1080.7Q11002.9 -1133.3 11098.9 -1133.3Q11121.1 -1133.3 11148.0 -1131.2Q11175.0 -1129.1 11193.9 -1125.6V-886.6Q11178.0 -891.9 11141.8 -896.1Q11105.7 -900.2 11071.5 -900.2Q10999.0 -900.2 10941.5 -869.3Q10883.9 -838.3 10851.3 -783.7Q10818.8 -729.2 10818.8 -657.5V0.0Z" />
+            <path d="M11794.7 22.6Q11666.4 22.6 11567.1 -14.4Q11467.9 -51.3 11404.7 -122.1Q11341.5 -193.0 11321.8 -294.0L11565.2 -339.7Q11587.8 -257.1 11646.5 -216.8Q11705.3 -176.5 11799.9 -176.5Q11896.0 -176.5 11952.4 -215.0Q12008.7 -253.4 12008.7 -309.8Q12008.7 -358.5 11971.6 -390.0Q11934.6 -421.4 11857.7 -437.9L11667.4 -479.0Q11508.9 -513.2 11430.9 -591.3Q11353.0 -669.3 11353.0 -792.3Q11353.0 -895.9 11410.0 -972.1Q11467.1 -1048.3 11568.5 -1090.1Q11669.9 -1132.0 11803.7 -1132.0Q11930.6 -1132.0 12022.0 -1096.1Q12113.5 -1060.1 12170.1 -995.5Q12226.8 -930.8 12248.9 -843.6L12017.1 -798.3Q11997.7 -856.5 11947.6 -897.1Q11897.6 -937.6 11807.2 -937.6Q11724.5 -937.6 11669.0 -901.5Q11613.4 -865.4 11613.4 -808.0Q11613.4 -759.3 11650.0 -727.4Q11686.5 -695.5 11771.9 -676.8L11962.2 -636.8Q12121.0 -603.0 12198.1 -528.0Q12275.3 -453.0 12275.3 -334.8Q12275.3 -228.9 12214.0 -148.4Q12152.8 -68.0 12044.4 -22.7Q11936.1 22.6 11794.7 22.6Z" />
+            <path d="M12982.1 22.6Q12819.3 22.6 12699.2 -49.6Q12579.1 -121.8 12513.5 -251.6Q12447.9 -381.4 12447.9 -553.4Q12447.9 -727.4 12513.5 -857.5Q12579.1 -987.6 12699.2 -1059.8Q12819.3 -1132.0 12982.1 -1132.0Q13145.5 -1132.0 13265.6 -1059.8Q13385.6 -987.6 13451.2 -857.5Q13516.8 -727.4 13516.8 -553.4Q13516.8 -381.4 13451.2 -251.6Q13385.6 -121.8 13265.6 -49.6Q13145.5 22.6 12982.1 22.6ZM12982.1 -188.5Q13073.1 -188.5 13133.3 -237.5Q13193.6 -286.5 13223.2 -369.5Q13252.8 -452.4 13252.8 -554.2Q13252.8 -656.9 13223.2 -740.0Q13193.6 -823.0 13133.3 -872.0Q13073.1 -921.0 12982.1 -921.0Q12891.3 -921.0 12831.6 -872.0Q12771.8 -823.0 12742.2 -740.3Q12712.6 -657.5 12712.6 -554.2Q12712.6 -452.4 12742.2 -369.5Q12771.8 -286.5 12831.6 -237.5Q12891.3 -188.5 12982.1 -188.5Z" />
+            <path d="M14003.8 -654.9V0.0H13743.8V-1118.0H13990.3L13993.8 -841.6H13973.5Q14019.8 -986.5 14111.1 -1059.3Q14202.3 -1132.0 14339.0 -1132.0Q14454.2 -1132.0 14540.1 -1082.8Q14626.0 -1033.6 14673.7 -939.6Q14721.4 -845.5 14721.4 -710.7V0.0H14461.4V-670.9Q14461.4 -783.3 14403.1 -847.1Q14344.8 -911.0 14242.6 -911.0Q14173.7 -911.0 14119.6 -880.8Q14065.5 -850.7 14034.6 -793.6Q14003.8 -736.5 14003.8 -654.9Z" />
+            <path d="M15309.5 23.1Q15203.1 23.1 15118.1 -15.3Q15033.0 -53.6 14983.8 -128.8Q14934.6 -204.0 14934.6 -314.4Q14934.6 -409.0 14970.1 -470.8Q15005.6 -532.6 15066.4 -569.6Q15127.2 -606.6 15203.3 -625.6Q15279.4 -644.6 15360.6 -653.1Q15458.4 -664.0 15519.1 -672.0Q15579.8 -680.1 15608.5 -698.0Q15637.2 -715.9 15637.2 -753.7V-759.0Q15637.2 -814.2 15614.9 -852.4Q15592.7 -890.7 15549.4 -911.1Q15506.0 -931.5 15442.0 -931.5Q15377.2 -931.5 15329.5 -911.6Q15281.9 -891.6 15251.8 -859.7Q15221.7 -827.8 15207.6 -790.6L14966.6 -840.0Q14999.9 -939.1 15068.9 -1003.6Q15138.0 -1068.2 15233.7 -1100.1Q15329.4 -1132.0 15441.0 -1132.0Q15519.7 -1132.0 15600.2 -1113.3Q15680.7 -1094.6 15747.9 -1051.0Q15815.1 -1007.4 15856.1 -933.2Q15897.1 -859.0 15897.1 -747.4V0.0H15648.4V-154.2H15637.9Q15613.5 -106.5 15569.5 -66.1Q15525.5 -25.7 15461.0 -1.3Q15396.6 23.1 15309.5 23.1ZM15376.1 -170.1Q15456.7 -170.1 15515.4 -201.9Q15574.2 -233.7 15606.4 -286.5Q15638.6 -339.2 15638.6 -401.1V-533.4Q15625.8 -523.0 15595.6 -514.1Q15565.5 -505.2 15527.7 -498.3Q15489.9 -491.4 15453.7 -486.4Q15417.5 -481.4 15392.2 -478.1Q15333.7 -470.4 15286.9 -452.0Q15240.1 -433.6 15213.3 -401.1Q15186.5 -368.7 15186.5 -317.3Q15186.5 -269.0 15211.1 -236.3Q15235.7 -203.6 15278.4 -186.8Q15321.0 -170.1 15376.1 -170.1Z" />
+            <path d="M16432.8 -1490.0V0.0H16172.8V-1490.0Z" />
+          </svg>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00E599] inline-block"></span>
+            <span class="font-mono text-[10px] text-[#A1A1AA]">Local · .md</span>
+          </div>
+        </div>
+      </button>
+
+      <button
+        onclick="closeMobileSidebar()"
+          class="mobile-sidebar-dismiss lg:hidden p-1.5 rounded-md text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#18181C]"
+        aria-label="Cerrar menú"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Navegación Dividida en 3 Grupos -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+
+      <!-- GRUPO 1: OPERACIÓN DIARIA -->
+      <div class="space-y-1">
+        <div class="px-2.5 pb-1 font-mono text-[10px] font-medium tracking-wider text-[#63636E] uppercase">
+          Operación diaria
+        </div>
+
+        <button
+          onclick="navigateTo('inicio')"
+          data-nav="inicio"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Inicio</span>
+          </span>
+          <span id="badge-inicio-tasks" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#111114] border border-[#222227] text-[#A1A1AA]">—</span>
+        </button>
+
+        <button
+          onclick="navigateTo('agenda')"
+          data-nav="agenda"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span>Agenda</span>
+          </span>
+          <span id="badge-agenda-count" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#111114] border border-[#222227] text-[#A1A1AA]">—</span>
+        </button>
+
+        <button onclick="openTaskBoard()" data-nav="tareas"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium">
+          <span class="flex items-center gap-2.5"><i data-lucide="list-todo" class="w-4 h-4"></i><span>Tareas y eventos</span></span>
+        </button>
+
+        <button
+          onclick="navigateTo('entrada')"
+          data-nav="entrada"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="inbox" class="w-4 h-4"></i>
+            <span>Bandeja de Entrada</span>
+          </span>
+          <span id="badge-entrada-count" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#111114] border border-[#222227] text-[#A1A1AA]">—</span>
+        </button>
+      </div>
+
+      <!-- GRUPO 2: ÁREAS DE TRABAJO -->
+      <div class="space-y-1">
+        <div class="px-2.5 pb-1 font-mono text-[10px] font-medium tracking-wider text-[#63636E] uppercase">
+          Áreas de trabajo
+        </div>
+
+        <button
+          onclick="navigateTo('finanzas')"
+          data-nav="finanzas"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+            <span>Finanzas</span>
+          </span>
+          <span id="badge-finanzas-nodetail" class="hidden font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#111114] border border-[#222227] text-[#FF5500]">—</span>
+        </button>
+
+        <button
+          onclick="navigateTo('estudio')"
+          data-nav="estudio"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Estudio .md</span>
+          </span>
+        </button>
+
+        <button
+          onclick="navigateTo('proyectos')"
+          data-nav="proyectos"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+            <span>Proyectos</span>
+          </span>
+          <span id="badge-proyectos-count" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#111114] border border-[#222227] text-[#A1A1AA]">—</span>
+        </button>
+
+        <button
+          onclick="navigateTo('ciberseguridad')"
+          data-nav="ciberseguridad"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="shield" class="w-4 h-4"></i>
+            <span>Ciberseguridad</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- GRUPO 3: SISTEMA & AGENTES -->
+      <div class="space-y-1">
+        <div class="px-2.5 pb-1 font-mono text-[10px] font-medium tracking-wider text-[#63636E] uppercase">
+          Sistema & Agentes
+        </div>
+
+        <button
+          onclick="navigateTo('explorador')"
+          data-nav="explorador"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="folder-tree" class="w-4 h-4"></i>
+            <span>Explorador</span>
+          </span>
+        </button>
+
+        <button
+          onclick="navigateTo('cerebro')"
+          data-nav="cerebro"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="brain-circuit" class="w-4 h-4 text-[#74D6C2]"></i>
+            <span>Segundo Cerebro</span>
+          </span>
+          <span id="badge-second-brain-count" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#112321] border border-[#36514C] text-[#8FE5D2]">—</span>
+        </button>
+
+        <button
+          onclick="navigateTo('maquina')"
+          data-nav="maquina"
+          class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors"
+        >
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+            <span>Máquina & Agentes</span>
+          </span>
+          <span id="badge-hallazgos-count" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#111114] border border-[#222227] text-[#A1A1AA]">—</span>
+        </button>
+        <button onclick="navigateTo('ia')" data-nav="ia" class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium transition-colors">
+          <span class="flex items-center gap-2.5"><i data-lucide="bot-message-square" class="w-4 h-4 text-[#74D6C2]" aria-hidden="true"></i><span>IA local</span></span>
+          <span class="font-mono text-[9px] uppercase text-[#74D6C2]">chat</span>
+        </button>
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-[#A1A1AA] hover:bg-[#18181C] hover:text-[#F4F4F6] transition-colors">
+          <span class="flex items-center gap-2.5"><i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i><span>Abrir ChatGPT</span></span>
+          <span class="font-mono text-[9px] uppercase">externo</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Footer de Sidebar -->
+    <div class="p-3 border-t border-[#222227] space-y-1.5 shrink-0">
+      <button
+        onclick="toggleApiModal(true)"
+        class="w-full flex items-center justify-between px-2.5 py-2 rounded-md bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] font-mono text-[11px] text-[#A1A1AA] transition-colors"
+      >
+        <span class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#00E599]"></span>
+          <span>herramientas/panel.py</span>
+        </span>
+        <i data-lucide="terminal" class="w-3.5 h-3.5 text-[#63636E]"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- CONTENEDOR PRINCIPAL                                                    -->
+  <!-- ======================================================================= -->
+  <div id="appShell" class="lg:pl-[248px] min-h-screen flex flex-col">
+
+    <!-- 2. TOPBAR MINIMALISTA (56PX) -->
+    <header class="sticky top-0 z-20 h-14 bg-[#0A0A0C]/95 backdrop-blur-sm border-b border-[#222227] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <!-- Izquierda: Menú móvil + Breadcrumb dinámico -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="mobile-sidebar-toggle"
+          onclick="openMobileSidebar()"
+          class="lg:hidden p-2 -ml-2 rounded-md text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#18181C]"
+          aria-label="Abrir navegación"
+        >
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+
+        <div class="flex items-center gap-2 text-xs min-w-0">
+          <i id="breadcrumbIcon" data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-[#63636E] shrink-0"></i>
+          <span class="font-mono text-[#63636E] hidden sm:inline">Bóveda Personal</span>
+          <span class="font-mono text-[#63636E] hidden sm:inline">/</span>
+          <span id="breadcrumbTitle" class="font-medium text-[#F4F4F6] truncate">Inicio</span>
+        </div>
+      </div>
+
+      <!-- Centro / Derecha: Barra de comando rápida (Ctrl+K), + Nueva tarea y Bloc rápido -->
+      <div id="topbar-actions" class="flex items-center gap-2 shrink-0">
+        <button
+          onclick="openCommandPalette()"
+          id="command-palette-trigger"
+          class="flex items-center justify-between gap-3 px-3 py-1.5 rounded-md bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] text-xs text-[#A1A1AA] transition-colors sm:w-56 md:w-64"
+          title="Comando rápido: -4500 almuerzo, +20000 clase, o nueva tarea"
+        >
+          <span class="flex items-center gap-2 truncate">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-[#63636E]"></i>
+            <span class="truncate hidden sm:inline">Comando o captura...</span>
+            <span class="truncate sm:hidden">Buscar</span>
+          </span>
+          <kbd class="font-mono text-[10px] text-[#63636E] bg-[#0A0A0C] border border-[#222227] rounded px-1.5 py-0.5 shrink-0">
+            Ctrl+K
+          </kbd>
+        </button>
+
+        <button
+          onclick="openTaskDetailDrawer(null, { fecha: TODAY_DATE, hora: '' })"
+          id="quick-task-trigger"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium transition-colors"
+        >
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Nueva tarea</span>
+        </button>
+
+        <button
+          onclick="toggleScratchpadDrawer(true)"
+          id="scratchpad-trigger"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors"
+          title="Abrir Bloc rápido"
+        >
+          <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Bloc rápido</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ÁREA DE CONTENIDO CENTRAL -->
+    <main class="flex-1 w-full max-w-[1160px] mx-auto p-5 sm:p-6 lg:p-8">
+
+      <!-- =================================================================== -->
+      <!-- VISTA 1: INICIO                                                     -->
+      <!-- =================================================================== -->
+      <section id="view-inicio" class="space-y-6">
+        <!-- Cabecera limpia -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#222227]">
+          <div>
+            <div class="flex items-center gap-2 font-mono text-[11px] text-[#63636E]">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span><span id="workspace-week"></span></span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-semibold text-[#F4F4F6] mt-1">
+              <span id="workspace-date"></span>
+            </h1>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              onclick="navigateTo('agenda')"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] text-xs text-[#F4F4F6] transition-colors"
+            >
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+              <span>Abrir Agenda completa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPIs Limpios -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button
+            onclick="openTaskBoard('today')"
+            class="home-card text-left bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] rounded-lg p-4 transition-colors"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] text-[#A1A1AA] uppercase">Tareas Hoy</span>
+              <i data-lucide="check-square" class="w-4 h-4 text-[#63636E]"></i>
+            </div>
+            <div id="kpi-inicio-tareas-hoy" class="font-mono text-2xl font-semibold text-[#F4F4F6] mt-2">—</div>
+            <div class="font-mono text-[11px] text-[#63636E] mt-1">Pendientes para hoy</div>
+          </button>
+
+          <button
+            onclick="openTaskBoard('untimed')"
+            class="home-card text-left bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] rounded-lg p-4 transition-colors"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] text-[#A1A1AA] uppercase">Sin Hora Hoy</span>
+              <i data-lucide="clock" class="w-4 h-4 text-[#63636E]"></i>
+            </div>
+            <div id="kpi-inicio-sin-hora" class="font-mono text-2xl font-semibold text-[#F4F4F6] mt-2">—</div>
+            <div class="font-mono text-[11px] text-[#63636E] mt-1">Por ubicar en grilla</div>
+          </button>
+
+          <button
+            onclick="navigateTo('finanzas')"
+            class="home-card text-left bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] rounded-lg p-4 transition-colors"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] text-[#A1A1AA] uppercase">Balance Mes</span>
+              <i data-lucide="wallet" class="w-4 h-4 text-[#63636E]"></i>
+            </div>
+            <div id="kpi-inicio-balance" class="font-mono text-2xl font-semibold text-[#00E599] mt-2">—</div>
+            <div class="font-mono text-[11px] text-[#63636E] mt-1"><span data-workspace-month></span></div>
+          </button>
+
+          <button
+            onclick="navigateTo('maquina')"
+            class="home-card text-left bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] rounded-lg p-4 transition-colors"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] text-[#A1A1AA] uppercase">Hallazgos IA</span>
+              <i data-lucide="sparkles" class="w-4 h-4 text-[#63636E]"></i>
+            </div>
+            <div id="kpi-inicio-hallazgos" class="font-mono text-2xl font-semibold text-[#F4F4F6] mt-2">—</div>
+            <div class="font-mono text-[11px] text-[#63636E] mt-1">08 Automatizacion/</div>
+          </button>
+        </div>
+
+        <section class="home-card flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#263A38] bg-[#101817] px-4 py-3" aria-label="Atajos de inteligencia artificial">
+          <button type="button" onclick="navigateTo('ia')" class="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left" aria-label="Abrir IA local">
+            <span aria-hidden="true" class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#356B60] bg-[#112321] text-[#8FE5D2]"><i data-lucide="bot-message-square" class="h-4 w-4"></i></span>
+            <span class="min-w-0"><span class="block text-sm font-medium text-[#E4EFED]">IA local</span><span class="block truncate text-xs text-[#82A9A1]">Conversá o pensá una idea, sin contexto de Bóveda.</span></span>
+          </button>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#36514C] px-3 text-xs font-medium text-[#B6CBC7] transition-colors hover:border-[#74D6C2] hover:text-[#E4EFED]"><i data-lucide="external-link" class="h-3.5 w-3.5" aria-hidden="true"></i>ChatGPT</a>
+        </section>
+
+        <!-- 2 Columnas: Agenda de hoy (próximos horarios) + Tareas de hoy -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Bloque compacto: Agenda de hoy -->
+          <div id="inicioAgendaPanel" class="home-card lg:col-span-5 lg:order-2 bg-[#111114] border border-[#222227] rounded-lg overflow-hidden">
+            <button type="button" onclick="navigateTo('agenda')" class="home-panel-trigger px-5 py-3.5 border-b border-[#222227] flex items-center justify-between" aria-label="Abrir Agenda de hoy">
+              <div class="flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-[#A1A1AA]"></i>
+                <span role="heading" aria-level="2" class="text-sm font-semibold text-[#F4F4F6]">Agenda de hoy (próximos horarios)</span>
+              </div>
+              <span class="font-mono text-[11px] text-[#A1A1AA]">Ver todo</span>
+            </button>
+
+            <div id="inicioAgendaCompactList" class="divide-y divide-[#222227]">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+
+          <!-- Lista: Tareas de hoy -->
+          <div id="inicioTasksPanel" class="lg:col-span-7 lg:order-1 space-y-4">
+          <section class="workspace-block home-card">
+            <button type="button" class="workspace-row" onclick="togglePriorityPopup(true)">
+              <strong class="flex items-center gap-2"><i data-lucide="flag" class="w-4 h-4 text-[#FF5500]"></i>Prioritario hoy</strong>
+              <span id="workspace-priority-count">—</span>
+            </button>
+          </section>
+          <section class="home-card bg-[#111114] border border-[#222227] rounded-lg overflow-hidden">
+            <button type="button" onclick="openTaskBoard('today')" class="home-panel-trigger px-5 py-3.5 border-b border-[#222227] flex items-center justify-between" aria-label="Abrir Tareas de hoy">
+              <div class="flex items-center gap-2">
+                <i data-lucide="check-square" class="w-4 h-4 text-[#A1A1AA]"></i>
+                <span role="heading" aria-level="2" class="text-sm font-semibold text-[#F4F4F6]">Tareas de hoy</span>
+                <span class="font-mono text-[11px] text-[#63636E]">Click para editar detalle</span>
+              </div>
+              <span id="inicioTasksSummary" class="font-mono text-[11px] text-[#A1A1AA]">—</span>
+            </button>
+
+            <!-- Input inline rápido -->
+            <form onsubmit="handleInicioQuickTask(event)" class="p-3 border-b border-[#222227] bg-[#0A0A0C]">
+              <div class="flex items-center gap-2.5 bg-[#111114] border border-[#222227] focus-within:border-[#32323A] rounded-md px-3 py-2">
+                <i data-lucide="plus" class="w-3.5 h-3.5 text-[#63636E]"></i>
+                <input
+                  id="inicioQuickTaskInput"
+                  type="text"
+                  placeholder="Agregar tarea para hoy (Enter para guardar)..."
+                  class="w-full bg-transparent text-xs text-[#F4F4F6] placeholder-[#63636E] focus:outline-none"
+                />
+              </div>
+            </form>
+
+            <div id="inicioTasksList" class="divide-y divide-[#222227]">
+              <!-- Renderizado dinámico -->
+            </div>
+          </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-tareas" class="hidden space-y-5">
+        <header class="pb-4 border-b border-[#222227] flex flex-wrap items-center justify-between gap-3">
+          <h1 class="text-xl font-semibold">Tareas y eventos</h1>
+          <div class="workspace-controls">
+            <button id="workspace-task-all" class="workspace-button" onclick="openTaskBoard()">Ver todo</button>
+            <button class="workspace-button" onclick="syncGoogleTasks(this)" title="Sincroniza una vez con la lista Obsidian Personal">Sincronizar Tasks</button>
+            <button class="workspace-button" onclick="navigateTo('agenda')">Abrir Agenda</button>
+            <button class="workspace-button" onclick="openTaskDetailDrawer(null)">Nueva tarea</button>
+            <button class="workspace-button" onclick="openEventEditor()">Nuevo evento</button>
+          </div>
+        </header>
+        <section class="workspace-block" aria-label="Sincronización con Google">
+          <div class="workspace-row flex-wrap">
+            <div><strong>Google Calendar</strong><p id="workspace-calendar-status" class="text-xs text-[#A1A1AA]" role="status"></p></div>
+            <button id="workspace-calendar-connect" class="workspace-button" onclick="connectCalendar(this)" hidden>Conectar Google Calendar</button>
+          </div>
+        </section>
+        <div id="workspace-task-board" class="space-y-4"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VISTA 2: AGENDA DEL DÍA (Cronograma 07:00-23:00 + Sin hora)         -->
+      <!-- =================================================================== -->
+      <section id="view-agenda" class="hidden space-y-6">
+        <!-- Cabecera de Navegación de Fecha -->
+        <div class="pb-5 border-b border-[#222227] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 font-mono text-[11px] text-[#63636E]">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>CRONOGRAMA DIARIO · 06 TAREAS & EVENTOS</span>
+            </div>
+            <h1 id="agendaDateHeading" class="text-lg sm:text-xl font-semibold text-[#F4F4F6] mt-1">
+              
+            </h1>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="workspace-button" onclick="openEventEditor(STATE.agendaSelectedDate)">Nuevo evento</button>
+            <button
+              onclick="shiftAgendaDate(-1)"
+              class="flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors"
+            >
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              <span>Anterior</span>
+            </button>
+
+            <button
+              onclick="setAgendaDate(TODAY_DATE)"
+              class="px-3 py-1.5 rounded-md bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] font-mono text-xs text-[#F4F4F6] transition-colors"
+            >
+              Hoy
+            </button>
+
+            <button
+              onclick="shiftAgendaDate(1)"
+              class="flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#111114] hover:bg-[#18181C] border border-[#222227] hover:border-[#32323A] text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors"
+            >
+              <span>Siguiente</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <input
+              id="agendaDatePicker"
+              type="date"
+              
+              onchange="setAgendaDate(this.value)"
+              class="bg-[#111114] border border-[#222227] focus:border-[#32323A] rounded-md px-2.5 py-1.5 font-mono text-xs text-[#F4F4F6] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Layout de 2 Columnas: 8 Cols Izquierda (Cronograma) / 4 Cols Derecha (Sin hora) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- IZQUIERDA (8 columnas): Cronograma del día (07:00 a 23:00) -->
+          <div class="lg:col-span-8 bg-[#111114] border border-[#222227] rounded-lg overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[#222227] flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-[#A1A1AA]"></i>
+                <h2 class="text-sm font-semibold text-[#F4F4F6]">Cronograma del día (07:00 – 23:00)</h2>
+              </div>
+              <span class="font-mono text-[11px] text-[#63636E]">Click en franja libre para agendar</span>
+            </div>
+
+            <div id="workspace-colors" class="workspace-body border-b border-[#222227]"></div>
+            <div id="agendaTimelineGrid" class="divide-y divide-[#222227]">
+              <!-- Franjas horarias renderizadas dinámicamente -->
+            </div>
+          </div>
+
+          <!-- DERECHA (4 columnas): Sin hora específica (este día) -->
+          <div class="lg:col-span-4 bg-[#111114] border border-[#222227] rounded-lg overflow-hidden">
+            <div class="px-4 py-3.5 border-b border-[#222227] flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="list-todo" class="w-4 h-4 text-[#A1A1AA]"></i>
+                <h2 class="text-xs sm:text-sm font-semibold text-[#F4F4F6]">Sin hora específica (este día)</h2>
+              </div>
+              <span id="agendaUnscheduledCount" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#0A0A0C] border border-[#222227] text-[#A1A1AA]">—</span>
+            </div>
+
+            <div id="agendaUnscheduledList" class="divide-y divide-[#222227]">
+              <!-- Tareas del día sin hora renderizadas dinámicamente -->
+            </div>
+
+            <!-- Input rápido al pie de la columna derecha -->
+            <form onsubmit="handleAddUnscheduledDayTask(event)" class="p-3 border-t border-[#222227] bg-[#0A0A0C]">
+              <div class="flex items-center gap-2 bg-[#111114] border border-[#222227] focus-within:border-[#32323A] rounded-md px-3 py-2">
+                <i data-lucide="plus" class="w-3.5 h-3.5 text-[#63636E]"></i>
+                <input
+                  id="agendaUnscheduledInput"
+                  type="text"
+                  placeholder="+ Agregar pendiente para este día sin hora..."
+                  class="w-full bg-transparent text-xs text-[#F4F4F6] placeholder-[#63636E] focus:outline-none"
+                />
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VISTA 3: BANDEJA DE ENTRADA (01 Entrada)                            -->
+      <!-- =================================================================== -->
+      <section id="view-entrada" class="hidden space-y-6">
+        <div class="pb-5 border-b border-[#222227] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="inbox" class="w-4 h-4 text-[#F4F4F6]"></i>
+              <h1 class="text-lg font-semibold text-[#F4F4F6]">Bandeja de Entrada</h1>
+              <span class="font-mono text-xs text-[#63636E]">01 Entrada/Entrada.md</span>
+            </div>
+            <p class="text-xs text-[#A1A1AA] mt-1">
+              Capturá ideas sueltas y convertilas en tarea (hoy o mañana), proyecto o nota Markdown.
+            </p>
+          </div>
+          <span id="inboxCountLabel" class="font-mono text-xs text-[#A1A1AA]">3 elementos</span>
+        </div>
+
+        <!-- Captura rápida -->
+        <form onsubmit="handleInboxSubmit(event)" class="bg-[#111114] border border-[#222227] rounded-lg p-3.5 flex flex-col sm:flex-row gap-2.5">
+          <div class="flex-1 flex items-center gap-2.5 bg-[#0A0A0C] border border-[#222227] focus-within:border-[#32323A] rounded-md px-3.5 py-2">
+            <i data-lucide="corner-down-right" class="w-4 h-4 text-[#63636E]"></i>
+            <input
+              id="inboxInput"
+              type="text"
+              placeholder="Ej: Revisar puertos abiertos en servidor Debian #hacking..."
+              class="w-full bg-transparent text-xs sm:text-sm text-[#F4F4F6] placeholder-[#63636E] focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium transition-colors shrink-0"
+          >
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Capturar</span>
+          </button>
+        </form>
+
+        <div id="inboxList" class="bg-[#111114] border border-[#222227] rounded-lg divide-y divide-[#222227]">
+          <!-- Renderizado dinámico -->
+        </div>
+        <details class="workspace-block">
+          <summary class="workspace-section-title cursor-pointer">Adjuntar foto o PDF original</summary>
+          <div class="workspace-form">
+            <p>JPG, PNG, HEIC o PDF de hasta 8 MB. También podés soltarlo en cualquier vista.</p>
+            <label class="workspace-button attachment-picker">Elegir archivo
+              <input id="workspace-attachment-input" type="file" accept="image/jpeg,image/png,image/heic,application/pdf" hidden>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VISTA 4: FINANZAS (Carga ultra rápida en 1 línea + Detalle)         -->
+      <!-- =================================================================== -->
+      <section id="view-finanzas" class="hidden space-y-6">
+        <div class="pb-5 border-b border-[#222227] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="wallet" class="w-4 h-4 text-[#F4F4F6]"></i>
+              <h1 class="text-lg font-semibold text-[#F4F4F6]">Finanzas</h1>
+              <span class="font-mono text-xs text-[#63636E]">datos/movimientos.csv</span>
+            </div>
+            <p class="text-xs text-[#A1A1AA] mt-1">
+              Ingresá monto + Enter al instante. Hacé click en cualquier fila para completar detalle, cuenta o categoría.
+            </p>
+          </div>
+          <button type="button" class="workspace-button" onclick="navigateTo('cuentas')">Cuentas y conciliación</button>
+        </div>
+
+        <!-- BARRA DE CARGA INSTANTÁNEA DE 1 SOLA FILA -->
+        <form
+          onsubmit="handleInstantFinanceSubmit(event)"
+          class="bg-[#111114] border border-[#222227] rounded-lg p-3 flex flex-col md:flex-row items-stretch md:items-center gap-2.5"
+        >
+          <!-- Toggle rápido de 2 botones: - Gasto / + Ingreso -->
+          <div class="flex items-center bg-[#0A0A0C] border border-[#222227] rounded-md p-0.5 shrink-0">
+            <button
+              type="button"
+              id="finQuickTypeGasto"
+              onclick="setQuickFinanceType('gasto')"
+              class="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-xs font-medium transition-colors"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FF5500]"></span>
+              <span>- Gasto</span>
+            </button>
+            <button
+              type="button"
+              id="finQuickTypeIngreso"
+              onclick="setQuickFinanceType('ingreso')"
+              class="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-xs font-medium transition-colors"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-[#00E599]"></span>
+              <span>+ Ingreso</span>
+            </button>
+          </div>
+
+          <!-- Input numérico grande y directo de monto ($ 0) -->
+          <div class="flex items-center gap-1.5 bg-[#18181C] border border-[#222227] focus-within:border-[#32323A] rounded-md px-3.5 py-2 md:w-44 shrink-0">
+            <span class="font-mono text-base font-semibold text-[#63636E]">$</span>
+            <input
+              id="finQuickAmountInput"
+              type="number"
+              min="1"
+              step="any"
+              required
+              placeholder="0"
+              class="w-full bg-transparent font-mono text-lg font-semibold text-[#F4F4F6] placeholder-[#63636E] focus:outline-none"
+            />
+          </div>
+
+          <!-- Input opcional de concepto corto -->
+          <div class="flex-1 flex items-center bg-[#18181C] border border-[#222227] focus-within:border-[#32323A] rounded-md px-3.5 py-2">
+            <input
+              id="finQuickConceptInput"
+              type="text"
+              placeholder="Concepto rápido (opcional, Enter para guardar)..."
+              class="w-full bg-transparent text-xs sm:text-sm text-[#F4F4F6] placeholder-[#63636E] focus:outline-none"
+            />
+          </div>
+
+          <!-- Botón blanco Registrar -->
+          <button
+            type="submit"
+            class="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium transition-colors shrink-0"
+          >
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            <span>Registrar</span>
+          </button>
+        </form>
+
+        <!-- 3 Tarjetas Métricas Limpias -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-[#111114] border border-[#222227] rounded-lg p-4">
+            <div class="font-mono text-[11px] text-[#A1A1AA] uppercase">Balance Total</div>
+            <div id="fin-metric-balance" class="font-mono text-2xl font-semibold text-[#F4F4F6] mt-1.5">—</div>
+            <div class="font-mono text-[11px] text-[#63636E] mt-1">Saldo neto registrado</div>
+          </div>
+
+          <div class="bg-[#111114] border border-[#222227] rounded-lg p-4">
+            <div class="font-mono text-[11px] text-[#A1A1AA] uppercase">Ingresos del Mes</div>
+            <div id="fin-metric-ingresos" class="font-mono text-2xl font-semibold text-[#00E599] mt-1.5">—</div>
+            <div class="font-mono text-[11px] text-[#63636E] mt-1"><span data-workspace-month></span></div>
+          </div>
+
+          <div class="bg-[#111114] border border-[#222227] rounded-lg p-4">
+            <div class="font-mono text-[11px] text-[#A1A1AA] uppercase">Gastos del Mes</div>
+            <div id="fin-metric-gastos" class="font-mono text-2xl font-semibold text-[#FF5500] mt-1.5">—</div>
+            <div class="font-mono text-[11px] text-[#63636E] mt-1"><span data-workspace-month></span></div>
+          </div>
+        </div>
+
+        <!-- Lista de Movimientos con Filtro Rápido -->
+        <div class="bg-[#111114] border border-[#222227] rounded-lg overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-[#222227] flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-semibold text-[#F4F4F6]">Movimientos recientes</span>
+
+            <div class="flex flex-wrap items-center bg-[#0A0A0C] border border-[#222227] rounded-md p-0.5">
+              <button onclick="setFinanceFilter('all')" id="fin-filter-all" class="px-2.5 py-1 rounded text-xs font-medium">Todos</button>
+              <button onclick="setFinanceFilter('gasto')" id="fin-filter-gasto" class="px-2.5 py-1 rounded text-xs font-medium">Gastos</button>
+              <button onclick="setFinanceFilter('ingreso')" id="fin-filter-ingreso" class="px-2.5 py-1 rounded text-xs font-medium">Ingresos</button>
+              <button onclick="setFinanceFilter('sinDetalle')" id="fin-filter-sinDetalle" class="px-2.5 py-1 rounded text-xs font-medium">Sin detalle</button>
+            </div>
+          </div>
+
+          <div id="financeMovementsList" class="divide-y divide-[#222227]">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VISTA 5: ESTUDIO .MD                                                -->
+      <!-- =================================================================== -->
+      <section id="view-cuentas" class="hidden space-y-5">
+        <header class="pb-4 border-b border-[#222227] flex flex-wrap items-center justify-between gap-3">
+          <h1 class="text-lg font-semibold">Cuentas y conciliación</h1>
+          <button type="button" class="workspace-button" onclick="navigateTo('finanzas')">Volver a Finanzas</button>
+        </header>
+        <section class="workspace-block">
+          <h2 class="workspace-section-title">Cuentas registradas</h2>
+          <div id="workspace-accounts"></div>
+        </section>
+        <div class="workspace-grid">
+          <section class="workspace-block">
+            <h2 class="workspace-section-title">Saldo inicial</h2>
+            <form id="workspace-opening" class="workspace-form">
+              <label>Cuenta <input name="cuenta" class="workspace-field" maxlength="80" required></label>
+              <label>Saldo inicial en ARS <input name="saldo" class="workspace-field" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" required></label>
+              <label class="workspace-confirm"><input type="checkbox" name="confirmado" required> Verifiqué el saldo de apertura.</label>
+              <button class="workspace-button">Registrar saldo</button>
+            </form>
+          </section>
+          <section class="workspace-block">
+            <h2 class="workspace-section-title">Conciliar saldo</h2>
+            <form id="workspace-reconciliation" class="workspace-form">
+              <label>Cuenta <select name="cuenta" class="workspace-field" data-account required></select></label>
+              <label>Saldo real en ARS <input name="saldo_real" class="workspace-field" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" required></label>
+              <label>Fecha del extracto <input name="fecha" class="workspace-field" type="date" required></label>
+              <label class="workspace-confirm"><input type="checkbox" name="confirmado" required> Consulté el saldo en el extracto.</label>
+              <button type="submit" class="workspace-button">Comparar saldos</button>
+              <output id="workspace-reconcile-result" role="status"></output>
+            </form>
+          </section>
+        </div>
+        <section class="workspace-block">
+          <h2 class="workspace-section-title">Transferencia entre cuentas propias</h2>
+          <form id="workspace-transfer" class="workspace-form">
+            <div class="workspace-grid">
+              <label>Origen <select name="cuenta_origen" class="workspace-field" data-account required></select></label>
+              <label>Destino <select name="cuenta_destino" class="workspace-field" data-account required></select></label>
+              <label>Importe en ARS <input name="importe" class="workspace-field" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" required></label>
+              <label>Fecha <input name="fecha" class="workspace-field" type="date" required></label>
+            </div>
+            <label>Descripción <input name="descripcion" class="workspace-field" maxlength="500"></label>
+            <label class="workspace-confirm"><input type="checkbox" name="confirmado" required> Verifiqué el importe, la fecha y ambas cuentas.</label>
+            <button type="submit" class="workspace-button">Registrar transferencia</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="view-estudio" class="hidden space-y-5">
+        <div class="flex justify-end"><button type="button" class="workspace-button" onclick="navigateTo('actividad')">Fuentes de estudio</button></div>
+        <div class="bg-[#111114] border border-[#222227] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 bg-[#0A0A0C] border border-[#222227] rounded-md px-2.5 py-1.5">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+              <select
+                id="estudioNoteSelector"
+                onchange="selectEstudioNote(this.value)"
+                class="bg-transparent font-mono text-xs text-[#F4F4F6] focus:outline-none max-w-[230px] sm:max-w-[320px]"
+              ></select>
+            </div>
+
+            <button
+              onclick="createNewEstudioNote()"
+              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#18181C] hover:bg-[#222227] border border-[#222227] text-xs text-[#F4F4F6] transition-colors"
+            >
+              <i data-lucide="file-plus" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+              <span>Nueva nota</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center bg-[#0A0A0C] border border-[#222227] rounded-md p-0.5">
+              <button onclick="setEstudioMode('write')" id="estudio-mode-write" class="px-2.5 py-1 rounded text-xs font-medium">Escribir</button>
+              <button onclick="setEstudioMode('split')" id="estudio-mode-split" class="hidden md:block px-2.5 py-1 rounded text-xs font-medium">Dividido</button>
+              <button onclick="setEstudioMode('preview')" id="estudio-mode-preview" class="px-2.5 py-1 rounded text-xs font-medium">Vista previa</button>
+            </div>
+
+            <button
+              id="workspace-note-save"
+              onclick="saveEstudioNote()"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium transition-colors"
+            >
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Guardar .md</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#111114] border border-[#222227] rounded-lg overflow-hidden">
+          <!-- YAML Frontmatter clicable -->
+          <div class="px-5 py-2.5 bg-[#0A0A0C] border-b border-[#222227] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[11px] text-[#63636E]">YAML:</span>
+              <button onclick="cycleNoteYaml('estado')" id="yaml-estado" class="px-2 py-0.5 rounded bg-[#111114] hover:bg-[#18181C] border border-[#222227] font-mono text-[11px] text-[#A1A1AA]">estado: activo</button>
+              <button onclick="cycleNoteYaml('area')" id="yaml-area" class="px-2 py-0.5 rounded bg-[#111114] hover:bg-[#18181C] border border-[#222227] font-mono text-[11px] text-[#A1A1AA]">area: hacking</button>
+              <button onclick="cycleNoteYaml('prioridad')" id="yaml-prioridad" class="px-2 py-0.5 rounded bg-[#111114] hover:bg-[#18181C] border border-[#222227] font-mono text-[11px] text-[#A1A1AA]">prioridad: alta</button>
+            </div>
+            <span id="estudioPathLabel" class="font-mono text-[11px] text-[#63636E]">Seleccioná una nota</span>
+          </div>
+
+          <div class="px-6 pt-5 pb-2">
+            <input
+              id="estudioTitleInput"
+              type="text"
+              oninput="handleEstudioTitleChange(this.value)"
+              class="w-full bg-transparent text-xl font-semibold text-[#F4F4F6] focus:outline-none"
+            />
+          </div>
+
+          <div id="estudioGrid" class="grid grid-cols-1">
+            <div id="estudioEditorCol" class="px-6 pb-6 pt-2">
+              <textarea
+                id="estudioBodyTextarea"
+                rows="15"
+                oninput="handleEstudioBodyChange(this.value)"
+                style="line-height: 1.75;"
+                class="w-full bg-transparent text-sm text-[#F4F4F6] focus:outline-none resize-y"
+              ></textarea>
+            </div>
+            <div id="estudioPreviewCol" style="line-height: 1.75;" class="hidden px-6 pb-6 pt-2 text-sm text-[#F4F4F6] space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VISTA 6: PROYECTOS                                                  -->
+      <!-- =================================================================== -->
+      <section id="view-proyectos" class="hidden space-y-6">
+        <div class="pb-5 border-b border-[#222227] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="folder-kanban" class="w-4 h-4 text-[#F4F4F6]"></i>
+              <h1 class="text-lg font-semibold text-[#F4F4F6]">Proyectos Activos</h1>
+              <span class="font-mono text-xs text-[#63636E]">02 Proyectos/</span>
+            </div>
+            <p class="text-xs text-[#A1A1AA] mt-1">
+              Iniciativas en curso. Hacé click en una tarea vinculada para editar su fecha u hora.
+            </p>
+          </div>
+          <button type="button" class="workspace-button" onclick="openProjectEditor()" aria-haspopup="dialog">
+            <i data-lucide="folder-plus" class="w-4 h-4" aria-hidden="true"></i>
+            Nuevo proyecto
+          </button>
+        </div>
+
+        <div id="projectDetailScreen" class="hidden space-y-5"></div><div id="projectsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Renderizado dinámico -->
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VISTA 7: CIBERSEGURIDAD                                             -->
+      <!-- =================================================================== -->
+      <section id="view-ciberseguridad" class="hidden space-y-6">
+        <div class="pb-5 border-b border-[#222227] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield" class="w-4 h-4 text-[#F4F4F6]"></i>
+              <h1 class="text-lg font-semibold text-[#F4F4F6]">Ciberseguridad · Hack4u / eJPT</h1>
+              <span class="font-mono text-xs text-[#63636E]">Hacking/</span>
+            </div>
+          </div>
+
+          <div class="flex items-center bg-[#111114] border border-[#222227] rounded-md p-0.5">
+            <button onclick="setCyberTab('cursos')" id="cyber-btn-cursos" class="px-3 py-1 rounded text-xs font-medium">Cursos</button>
+            <button onclick="setCyberTab('apuntes')" id="cyber-btn-apuntes" class="px-3 py-1 rounded text-xs font-medium">Apuntes</button>
+            <button onclick="setCyberTab('comandos')" id="cyber-btn-comandos" class="px-3 py-1 rounded text-xs font-medium">Comandos</button>
+          </div>
+        </div>
+
+        <div id="cyber-panel-cursos" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div id="cyber-panel-apuntes" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="cyber-panel-comandos" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VISTA 8: EXPLORADOR                                                 -->
+      <!-- =================================================================== -->
+      <section id="view-explorador" class="hidden">
+        <div class="flex flex-col md:flex-row gap-6 items-start">
+          <div class="w-full md:w-[270px] shrink-0 bg-[#111114] border border-[#222227] rounded-lg p-2.5 space-y-0.5 max-h-[580px] overflow-y-auto" id="explorerFolderTree">
+            <!-- Árbol de carpetas reales -->
+          </div>
+
+          <div class="flex-1 w-full bg-[#111114] border border-[#222227] rounded-lg overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#0A0A0C] border-b border-[#222227] flex items-center justify-between gap-3">
+              <div>
+                <div id="explorerFilePath" class="font-mono text-[11px] text-[#63636E]">00 Sistema/Mapa.md</div>
+                <h2 id="explorerFileTitle" class="text-sm font-semibold text-[#F4F4F6] mt-0.5">Mapa del Sistema</h2>
+              </div>
+              <button
+                id="explorerEditBtn"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium"
+              >
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span>Editar en Estudio .md</span>
+              </button>
+            </div>
+            <div id="explorerFileContent" style="line-height: 1.75;" class="p-6 text-sm text-[#F4F4F6] space-y-2.5 min-h-[360px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VISTA 9: MÁQUINA & AGENTES                                          -->
+      <!-- =================================================================== -->
+      <section id="view-cerebro" class="hidden mx-auto w-full max-w-6xl space-y-6">
+        <header class="relative overflow-hidden rounded-2xl border border-[#36514C] bg-gradient-to-br from-[#10221E] via-[#101817] to-[#0D1312] p-5 sm:p-7">
+          <div aria-hidden="true" class="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border border-[#5B8E82]/30"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute right-8 top-8 h-36 w-36 rounded-full border border-[#74D6C2]/20"></div>
+          <div class="relative flex flex-wrap items-start justify-between gap-5">
+            <div class="max-w-2xl"><div class="mb-3 flex items-center gap-2"><span class="grid h-9 w-9 place-items-center rounded-xl border border-[#5B8E82] bg-[#17312D] text-[#8FE5D2]"><i data-lucide="brain-circuit" class="h-4 w-4" aria-hidden="true"></i></span><span id="secondBrainModel" class="rounded-full border border-[#36514C] bg-[#112321] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide text-[#9DDCCD]">Modelo local · preparando</span></div><h1 class="text-2xl font-semibold tracking-tight text-[#F4F4F6] sm:text-3xl">Segundo Cerebro</h1><p class="mt-2 max-w-xl text-sm leading-6 text-[#B6CBC7]">Tu contexto de trabajo, señales y decisiones. La IA propone; vos aprobás cada acción.</p><p id="secondBrainScope" class="mt-3 font-mono text-[10px] uppercase tracking-wide text-[#82A9A1]">Fuentes locales autorizadas.</p></div>
+            <div class="flex flex-wrap gap-2"><button type="button" onclick="runSecondBrain(this)" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#8FE5D2] px-3.5 text-xs font-semibold text-[#06201A] transition-colors hover:bg-[#B7F3E5]"><i data-lucide="scan-search" class="h-3.5 w-3.5" aria-hidden="true"></i>Revisar ahora</button><button type="button" onclick="openResearchRequest()" class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#5B8E82] px-3.5 text-xs font-medium text-[#E4EFED] transition-colors hover:border-[#74D6C2] hover:bg-[#17312D]"><i data-lucide="search" class="h-3.5 w-3.5" aria-hidden="true"></i>Investigar</button></div>
+          </div>
+        </header>
+
+        <section class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Estado del Segundo Cerebro">
+          <article class="rounded-xl border border-[#263A38] bg-[#111114] p-4"><p class="font-mono text-[10px] uppercase tracking-wide text-[#82A9A1]">Radar</p><p id="secondBrainRadarCount" class="mt-2 text-2xl font-semibold text-[#F4F4F6]">0</p><p class="mt-1 text-xs text-[#A1A1AA]">señales con evidencia</p></article>
+          <article class="rounded-xl border border-[#263A38] bg-[#111114] p-4"><p class="font-mono text-[10px] uppercase tracking-wide text-[#82A9A1]">Contexto vivo</p><p id="secondBrainProjectsCount" class="mt-2 text-2xl font-semibold text-[#F4F4F6]">0</p><p class="mt-1 text-xs text-[#A1A1AA]">proyectos activos</p></article>
+          <article class="rounded-xl border border-[#263A38] bg-[#111114] p-4"><p class="font-mono text-[10px] uppercase tracking-wide text-[#82A9A1]">Investigación</p><p id="secondBrainResearchCount" class="mt-2 text-2xl font-semibold text-[#F4F4F6]">0</p><p class="mt-1 text-xs text-[#A1A1AA]">solicitudes pendientes</p></article>
+        </section>
+
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,.8fr)]">
+          <section class="rounded-2xl border border-[#263A38] bg-[#111114] p-4 sm:p-5" aria-labelledby="secondBrainRadarHeading"><div class="mb-4 flex items-center justify-between gap-3"><div><p class="font-mono text-[10px] uppercase tracking-wide text-[#8FE5D2]">Detectado</p><h2 id="secondBrainRadarHeading" class="mt-1 text-base font-semibold text-[#F4F4F6]">Radar de contexto</h2></div><span class="text-xs text-[#82A9A1]">Nada se ejecuta solo</span></div><div id="secondBrainRadar" class="space-y-3"></div></section>
+          <aside class="space-y-5"><section class="rounded-2xl border border-[#263A38] bg-[#111114] p-4 sm:p-5"><p class="font-mono text-[10px] uppercase tracking-wide text-[#8FE5D2]">Memoria de trabajo</p><h2 class="mt-1 text-base font-semibold text-[#F4F4F6]">Proyectos en foco</h2><div id="secondBrainProjectContext" class="mt-4 space-y-2"></div></section><section class="rounded-2xl border border-[#263A38] bg-[#111114] p-4 sm:p-5"><p class="font-mono text-[10px] uppercase tracking-wide text-[#8FE5D2]">Investigación</p><h2 class="mt-1 text-base font-semibold text-[#F4F4F6]">Cola aprobada</h2><div id="secondBrainResearchList" class="mt-4 space-y-2"></div></section></aside>
+        </div>
+
+        <section class="overflow-hidden rounded-2xl border border-[#36514C] bg-[#0D1312]" aria-labelledby="secondBrainDialogueHeading"><div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#263A38] px-5 py-4"><div><p class="font-mono text-[10px] uppercase tracking-wide text-[#8FE5D2]">Razonamiento local</p><h2 id="secondBrainDialogueHeading" class="mt-1 text-base font-semibold text-[#F4F4F6]">Pensar con el contexto</h2></div><span class="text-xs text-[#82A9A1]">No crea ni modifica nada por mensaje</span></div><div id="secondBrainDashboardHistory" class="min-h-28 max-h-64 overflow-y-auto whitespace-pre-wrap px-5 py-4 text-sm leading-6 text-[#D9E8E5]" aria-live="polite">Preguntá por una decisión, un proyecto o las señales detectadas.</div><form onsubmit="sendSecondBrainDashboardChat(event)" class="border-t border-[#263A38] bg-[#101817] p-3 sm:p-4"><label for="secondBrainDashboardMessage" class="sr-only">Mensaje para el Segundo Cerebro</label><div class="flex flex-col gap-2 sm:flex-row"><textarea id="secondBrainDashboardMessage" rows="2" class="min-h-11 flex-1 resize-none rounded-lg border border-[#36514C] bg-[#09100F] px-3 py-2 text-sm leading-6 text-[#F4F4F6] placeholder-[#6F918B] outline-none focus:border-[#74D6C2] focus:ring-2 focus:ring-[#74D6C2]/20" placeholder="Ejemplo: ¿qué estoy postergando que afecta este proyecto?"></textarea><button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#8FE5D2] px-4 text-xs font-semibold text-[#06201A] transition-colors hover:bg-[#B7F3E5]"><i data-lucide="arrow-up" class="h-3.5 w-3.5" aria-hidden="true"></i>Consultar</button></div></form></section>
+      </section>
+
+      <section id="view-maquina" class="hidden space-y-6">
+        <div class="pb-5 border-b border-[#222227] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4 text-[#F4F4F6]"></i>
+              <h1 class="text-lg font-semibold text-[#F4F4F6]">Máquina & Agentes</h1>
+              <span class="font-mono text-xs text-[#63636E]">08 Automatizacion/</span>
+            </div>
+            <p id="maquinaScopeStatus" class="mt-1 text-xs text-[#A1A1AA]">Preparando fuentes locales…</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="maquinaModelStatus" class="font-mono text-[10px] uppercase text-[#A1A1AA]">Modelo local pendiente</span>
+            <button type="button" class="workspace-button" onclick="runSecondBrain(this)">Ejecutar revisión</button>
+          </div>
+        </div>
+
+        <div class="bg-[#111114] border border-[#222227] rounded-lg overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-[#222227] flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#F4F4F6]">Propuestas con evidencia</span>
+            <span class="font-mono text-[10px] text-[#63636E]">requieren confirmación</span>
+          </div>
+          <div id="maquinaProposalsList" class="divide-y divide-[#222227]"></div>
+        </div>
+
+        <section class="bg-[#111114] border border-[#222227] rounded-lg overflow-hidden" aria-labelledby="secondBrainWorkspaceHeading">
+          <div class="px-5 py-4 border-b border-[#222227] flex flex-wrap items-center justify-between gap-3">
+            <div><h2 id="secondBrainWorkspaceHeading" class="text-sm font-semibold text-[#F4F4F6]">Conversar con Bóveda</h2><p class="mt-1 text-xs text-[#A1A1AA]">Pensá en voz alta, pedí un plan o cuestioná una hipótesis.</p></div>
+            <span class="font-mono text-[10px] uppercase text-[#63636E]">Local · con confirmación</span>
+          </div>
+          <div id="secondBrainWorkspaceHistory" class="min-h-32 max-h-80 overflow-y-auto whitespace-pre-wrap p-5 text-sm leading-relaxed text-[#F4F4F6]">La conversación no crea tareas ni modifica notas. Cuando Ollama esté instalado, las respuestas se ejecutarán en esta PC.</div>
+          <form onsubmit="sendSecondBrainWorkspaceChat(event)" class="border-t border-[#222227] p-4 space-y-2">
+            <label for="secondBrainWorkspaceMessage" class="sr-only">Mensaje para la IA local</label>
+            <textarea id="secondBrainWorkspaceMessage" rows="3" class="w-full resize-y rounded-md border border-[#32323A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F6] placeholder-[#63636E] focus:border-[#A1A1AA] focus:outline-none" placeholder="Ejemplo: ayudame a pensar el próximo paso de mis proyectos sin crear ninguna tarea todavía."></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap gap-2"><button type="button" onclick="runSecondBrain(this)" class="min-h-11 rounded-md border border-[#32323A] px-3 text-xs font-medium text-[#D9E8E5] transition-colors hover:border-[#74D6C2] hover:bg-[#17312D]">Revisar fuentes</button><button type="button" onclick="openResearchRequest()" class="min-h-11 rounded-md border border-[#32323A] px-3 text-xs font-medium text-[#D9E8E5] transition-colors hover:border-[#74D6C2] hover:bg-[#17312D]">Pedir investigación</button></div><button type="submit" class="workspace-button">Enviar a IA local</button></div>
+          </form>
+        </section>
+      </section>
+
+      <section id="view-ia" class="hidden mx-auto w-full max-w-5xl space-y-5">
+        <header class="flex flex-wrap items-start justify-between gap-4 border-b border-[#263A38] pb-5">
+          <div class="flex items-start gap-3"><span aria-hidden="true" class="mt-0.5 grid h-9 w-9 place-items-center rounded-full border border-[#356B60] bg-[#112321] text-[#8FE5D2]"><i data-lucide="bot-message-square" class="h-4 w-4"></i></span><div><h1 class="text-xl font-semibold tracking-tight text-[#F4F4F6]">IA local</h1><p class="mt-1 max-w-xl text-sm leading-6 text-[#A1A1AA]">Conversación libre, separada de tu bóveda.</p></div></div>
+          <div class="flex items-center gap-2"><span id="localAiStatus" class="rounded-full border border-[#356B60] bg-[#112321] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide text-[#8FE5D2]">Local · modelo pendiente</span><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#32323A] px-3 text-xs font-medium text-[#F4F4F6] transition-colors hover:border-[#5A5A66] hover:bg-[#18181C]"><i data-lucide="external-link" class="h-3.5 w-3.5" aria-hidden="true"></i>Abrir ChatGPT</a></div>
+        </header>
+        <section class="overflow-hidden rounded-xl border border-[#263A38] bg-[#0D1312]" aria-labelledby="localAiConversationTitle">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#263A38] px-5 py-3.5"><div><h2 id="localAiConversationTitle" class="text-sm font-medium text-[#F4F4F6]">Nueva conversación</h2><p class="mt-0.5 text-xs text-[#82A9A1]">No consulta archivos ni crea acciones.</p></div><button type="button" onclick="clearLocalAiThread()" class="min-h-11 rounded-md px-3 text-xs font-medium text-[#B6CBC7] transition-colors hover:bg-[#17312D] hover:text-[#F4F4F6]">Limpiar</button></div>
+          <div id="localAiHistory" class="min-h-[20rem] max-h-[52vh] space-y-4 overflow-y-auto px-4 py-6 sm:px-8" aria-live="polite"><div class="max-w-xl rounded-lg border border-[#263A38] bg-[#101817] px-4 py-3 text-sm leading-6 text-[#C7D9D5]">Podés usar esta IA como interlocutor general. El modelo local todavía no está instalado; la conversación no sale de esta pantalla.</div></div>
+          <div class="border-t border-[#263A38] bg-[#101817] px-4 py-4 sm:px-6"><div class="mb-3 flex flex-wrap gap-2"><button type="button" onclick="setLocalAiPrompt('Ayudame a ordenar una decisión importante paso a paso.')" class="min-h-11 rounded-full border border-[#36514C] px-3 py-1.5 text-xs text-[#B6CBC7] transition-colors hover:border-[#74D6C2] hover:text-[#E4EFED]">Pensar una decisión</button><button type="button" onclick="setLocalAiPrompt('Explicame este concepto con un ejemplo claro: ')" class="min-h-11 rounded-full border border-[#36514C] px-3 py-1.5 text-xs text-[#B6CBC7] transition-colors hover:border-[#74D6C2] hover:text-[#E4EFED]">Aprender algo</button><button type="button" onclick="setLocalAiPrompt('Ayudame a convertir esta idea en un plan breve: ')" class="min-h-11 rounded-full border border-[#36514C] px-3 py-1.5 text-xs text-[#B6CBC7] transition-colors hover:border-[#74D6C2] hover:text-[#E4EFED]">Armar un plan</button></div>
+            <form onsubmit="sendLocalAiChat(event)" class="rounded-lg border border-[#36514C] bg-[#09100F] p-2.5 transition-colors focus-within:border-[#74D6C2] focus-within:ring-2 focus-within:ring-[#74D6C2]/20"><label for="localAiMessage" class="mb-1.5 block px-1 text-xs font-medium text-[#B6CBC7]">Mensaje</label><textarea id="localAiMessage" rows="1" onkeydown="handleLocalAiKeydown(event)" class="block min-h-11 w-full resize-none bg-transparent px-1 py-1 text-base leading-6 text-[#F4F4F6] placeholder-[#6F918B] outline-none" placeholder="Escribí un mensaje…" aria-describedby="localAiHelp"></textarea><div class="flex items-center justify-between gap-3 border-t border-[#1F3732] pt-2"><span id="localAiHelp" class="text-xs text-[#82A9A1]">Enter envía · Mayús + Enter agrega una línea</span><button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#8FE5D2] px-3.5 text-xs font-semibold text-[#06201A] transition-colors hover:bg-[#B7F3E5] disabled:cursor-not-allowed disabled:opacity-50"><i data-lucide="arrow-up" class="h-3.5 w-3.5" aria-hidden="true"></i>Enviar</button></div></form>
+          </div>
+        </section>
+      </section>
+
+      <section id="view-actividad" class="hidden space-y-5">
+        <header class="pb-4 border-b border-[#222227] flex flex-wrap items-center justify-between gap-3">
+          <h1 class="text-lg font-semibold">Actividad de fuentes</h1>
+          <button type="button" class="workspace-button" onclick="navigateTo('maquina')">Máquina &amp; Agentes</button>
+        </header>
+        <div class="workspace-grid">
+          <section class="workspace-block">
+            <h2 class="workspace-section-title">Última captura</h2>
+            <div id="workspace-capture-status"></div>
+          </section>
+          <section class="workspace-block">
+            <h2 class="workspace-section-title">Gmail · clasificación sugerida</h2>
+            <div id="workspace-mail"></div>
+          </section>
+        </div>
+        <section class="workspace-block">
+          <h2 class="workspace-section-title">Fuentes de estudio</h2>
+          <div id="workspace-sources"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- DRAWER 1: DETALLE DE TAREA (GLOBAL)                                     -->
+  <!-- ======================================================================= -->
+  <div id="taskDrawerBackdrop" onclick="closeTaskDetailDrawer()" class="fixed inset-0 z-40 bg-black/75 hidden"></div>
+
+  <aside
+    id="taskDetailDrawer" inert
+    class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-[#111114] border-l border-[#222227] flex flex-col transform translate-x-full transition-transform duration-200 ease-out"
+    aria-label="Detalle de Tarea"
+  >
+    <!-- Header Drawer Tarea -->
+    <div class="h-14 px-5 bg-[#0A0A0C] border-b border-[#222227] flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <i data-lucide="check-square" class="w-4 h-4 text-[#F4F4F6]"></i>
+        <h3 id="taskDrawerHeaderTitle" class="text-sm font-semibold text-[#F4F4F6]">Detalle de Tarea</h3>
+      </div>
+      <button onclick="closeTaskDetailDrawer()" class="p-1.5 rounded-md text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#18181C]">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Cuerpo Scrollable -->
+    <form id="taskDetailForm" onsubmit="saveTaskFromDrawer(event)" class="flex-1 overflow-y-auto p-5 space-y-5">
+      <input type="hidden" id="td-id" />
+
+      <!-- Estado (Pendiente / Completada) -->
+      <div class="flex items-center justify-between bg-[#0A0A0C] border border-[#222227] rounded-lg px-3.5 py-2.5">
+        <span class="text-xs text-[#A1A1AA]">Estado</span>
+        <div class="flex items-center bg-[#111114] border border-[#222227] rounded-md p-0.5">
+          <button
+            type="button"
+            id="td-status-pending"
+            onclick="setTaskDrawerCompleted(false)"
+            class="px-2.5 py-1 rounded text-xs font-medium transition-colors"
+          >
+            Pendiente
+          </button>
+          <button
+            type="button"
+            id="td-status-done"
+            onclick="setTaskDrawerCompleted(true)"
+            class="px-2.5 py-1 rounded text-xs font-medium transition-colors"
+          >
+            Completada
+          </button>
+        </div>
+      </div>
+
+      <!-- Título -->
+      <div class="space-y-1.5">
+        <label for="td-title" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Título de la tarea</label>
+        <input
+          id="td-title"
+          type="text"
+          required
+          placeholder="Ej: Revisar configuración de red..."
+          class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md px-3 py-2 text-sm text-[#F4F4F6] placeholder-[#63636E] focus:outline-none"
+        />
+      </div>
+
+      <!-- Programación: los selectores nativos abren el calendario/reloj del sistema en iPhone y iPad. -->
+      <fieldset class="task-schedule space-y-3">
+        <legend class="font-mono text-[11px] text-[#A1A1AA] uppercase">Programación</legend>
+        <p id="td-schedule-summary" class="task-schedule-summary" aria-live="polite">Sin fecha · aparecerá entre las tareas pendientes</p>
+        <div class="task-schedule-inputs">
+          <label for="td-date" class="task-schedule-label">Fecha
+            <input
+              id="td-date"
+              type="date"
+              onchange="syncTaskScheduleControls()"
+              class="w-full bg-[#18181C] border border-[#222227] focus:border-[#A1A1AA] rounded-md px-3 py-2 font-mono text-xs text-[#F4F4F6] focus:outline-none"
+            />
+          </label>
+          <label for="td-time" class="task-schedule-label">Hora <span>Opcional</span>
+            <input
+              id="td-time"
+              type="time"
+              step="900"
+              onchange="syncTaskScheduleControls()"
+              class="w-full bg-[#18181C] border border-[#222227] focus:border-[#A1A1AA] rounded-md px-3 py-2 font-mono text-xs text-[#F4F4F6] focus:outline-none"
+            />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onclick="setTaskDrawerDate(TODAY_DATE)"
+            class="px-2.5 py-1 rounded bg-[#18181C] hover:bg-[#222227] border border-[#222227] font-mono text-[11px] text-[#F4F4F6] transition-colors"
+          >
+            Hoy
+          </button>
+          <button
+            type="button"
+            onclick="setTaskDrawerDate(TOMORROW_DATE)"
+            class="px-2.5 py-1 rounded bg-[#18181C] hover:bg-[#222227] border border-[#222227] font-mono text-[11px] text-[#F4F4F6] transition-colors"
+          >
+            Mañana
+          </button>
+          <button
+            type="button"
+            onclick="setTaskDrawerDate('')"
+            class="px-2.5 py-1 rounded bg-[#0A0A0C] hover:bg-[#18181C] border border-[#222227] font-mono text-[11px] text-[#A1A1AA] transition-colors"
+          >
+            Quitar fecha
+          </button>
+        </div>
+        <div id="td-time-section" class="task-time-presets">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-mono text-[11px] text-[#A1A1AA] uppercase">Hora rápida</span>
+          <button
+            type="button"
+            onclick="setTaskDrawerTime('')"
+            class="font-mono text-[11px] text-[#A1A1AA] hover:text-[#FF5500] transition-colors"
+          >
+            Quitar hora
+          </button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="setTaskDrawerTime('08:30')" class="py-1.5 rounded bg-[#111114] hover:bg-[#FFFFFF] border border-[#222227] font-mono text-xs text-[#F4F4F6] hover:text-[#0A0A0C] transition-colors">08:30</button>
+          <button type="button" onclick="setTaskDrawerTime('10:00')" class="py-1.5 rounded bg-[#111114] hover:bg-[#FFFFFF] border border-[#222227] font-mono text-xs text-[#F4F4F6] hover:text-[#0A0A0C] transition-colors">10:00</button>
+          <button type="button" onclick="setTaskDrawerTime('14:00')" class="py-1.5 rounded bg-[#111114] hover:bg-[#FFFFFF] border border-[#222227] font-mono text-xs text-[#F4F4F6] hover:text-[#0A0A0C] transition-colors">14:00</button>
+          <button type="button" onclick="setTaskDrawerTime('16:30')" class="py-1.5 rounded bg-[#111114] hover:bg-[#FFFFFF] border border-[#222227] font-mono text-xs text-[#F4F4F6] hover:text-[#0A0A0C] transition-colors">16:30</button>
+          <button type="button" onclick="setTaskDrawerTime('19:00')" class="py-1.5 rounded bg-[#111114] hover:bg-[#FFFFFF] border border-[#222227] font-mono text-xs text-[#F4F4F6] hover:text-[#0A0A0C] transition-colors">19:00</button>
+          <button type="button" onclick="setTaskDrawerTime('21:00')" class="py-1.5 rounded bg-[#111114] hover:bg-[#FFFFFF] border border-[#222227] font-mono text-xs text-[#F4F4F6] hover:text-[#0A0A0C] transition-colors">21:00</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Duración estimada -->
+      <div class="space-y-1.5">
+        <label class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Duración estimada</label>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-dur="30m" onclick="setTaskDrawerDuration('30m')" class="td-dur-btn py-1.5 rounded border font-mono text-xs transition-colors">30m</button>
+          <button type="button" data-dur="1h" onclick="setTaskDrawerDuration('1h')" class="td-dur-btn py-1.5 rounded border font-mono text-xs transition-colors">1h</button>
+          <button type="button" data-dur="1h 30m" onclick="setTaskDrawerDuration('1h 30m')" class="td-dur-btn py-1.5 rounded border font-mono text-xs transition-colors">1h 30m</button>
+          <button type="button" data-dur="2h" onclick="setTaskDrawerDuration('2h')" class="td-dur-btn py-1.5 rounded border font-mono text-xs transition-colors">2h</button>
+        </div>
+      </div>
+
+      <!-- Prioridad & Área -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Prioridad</label>
+          <div class="flex items-center bg-[#0A0A0C] border border-[#222227] rounded-md p-0.5">
+            <button type="button" data-prio="Alta" onclick="setTaskDrawerPriority('Alta')" class="td-prio-btn flex-1 py-1.5 rounded text-xs font-medium flex items-center justify-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FF5500]"></span>
+              <span>Alta</span>
+            </button>
+            <button type="button" data-prio="Normal" onclick="setTaskDrawerPriority('Normal')" class="td-prio-btn flex-1 py-1.5 rounded text-xs font-medium">Normal</button>
+            <button type="button" data-prio="Baja" onclick="setTaskDrawerPriority('Baja')" class="td-prio-btn flex-1 py-1.5 rounded text-xs font-medium">Baja</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="td-area" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Área</label>
+          <select
+            id="td-area"
+            class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md px-2.5 py-2 text-xs text-[#F4F4F6] focus:outline-none"
+          >
+            <option value="Personal">Personal</option>
+            <option value="Facultad UTN">Facultad UTN</option>
+            <option value="Escuela ProA">Escuela ProA</option>
+            <option value="Hacking">Hacking</option>
+            <option value="Proyectos">Proyectos</option>
+            <option value="Sistema">Sistema</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="workspace-task-project" class="block text-xs text-[#A1A1AA]">Proyecto</label>
+      <select id="workspace-task-project" class="workspace-field w-full"></select>
+      <!-- Notas / Checklist -->
+      <div class="space-y-1.5">
+        <label for="td-notes" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Notas / Checklist</label>
+        <textarea
+          id="td-notes"
+          rows="4"
+          placeholder="Subtareas, enlaces a notas [[...]] o contexto..."
+          class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md p-3 text-xs text-[#F4F4F6] placeholder-[#63636E] focus:outline-none leading-relaxed resize-y"
+        ></textarea>
+      </div>
+    </form>
+
+    <!-- Footer Fijo Drawer Tarea -->
+    <div class="p-4 bg-[#0A0A0C] border-t border-[#222227] flex items-center justify-between gap-2 shrink-0">
+      
+
+      <button
+        type="submit"
+        form="taskDetailForm"
+        class="flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium transition-colors ml-auto"
+      >
+        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+        <span>Guardar cambios</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- DRAWER 2: DETALLE DEL MOVIMIENTO FINANCIERO                             -->
+  <!-- ======================================================================= -->
+  <div id="financeDrawerBackdrop" onclick="closeFinanceDetailDrawer()" class="fixed inset-0 z-40 bg-black/75 hidden"></div>
+
+  <aside
+    id="financeDetailDrawer" inert
+    class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-[#111114] border-l border-[#222227] flex flex-col transform translate-x-full transition-transform duration-200 ease-out"
+    aria-label="Detalle del Movimiento"
+  >
+    <div class="h-14 px-5 bg-[#0A0A0C] border-b border-[#222227] flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <i data-lucide="wallet" class="w-4 h-4 text-[#F4F4F6]"></i>
+        <h3 class="text-sm font-semibold text-[#F4F4F6]">Detalle del Movimiento</h3>
+      </div>
+      <button onclick="closeFinanceDetailDrawer()" class="p-1.5 rounded-md text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#18181C]">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <form id="financeDetailForm" onsubmit="saveFinanceFromDrawer(event)" class="flex-1 overflow-y-auto p-5 space-y-4">
+      <input type="hidden" id="fd-id" />
+
+      <!-- Tipo: Gasto / Ingreso -->
+      <div class="space-y-1.5">
+        <label class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Tipo de movimiento</label>
+        <div class="grid grid-cols-2 gap-2 bg-[#0A0A0C] border border-[#222227] rounded-md p-1">
+          <button
+            type="button"
+            id="fd-type-gasto"
+            onclick="setFinanceDrawerType('gasto')"
+            class="py-2 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-[#FF5500]"></span>
+            <span>Gasto</span>
+          </button>
+          <button
+            type="button"
+            id="fd-type-ingreso"
+            onclick="setFinanceDrawerType('ingreso')"
+            class="py-2 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00E599]"></span>
+            <span>Ingreso</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Monto -->
+      <div class="space-y-1.5">
+        <label for="fd-amount" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Monto ($)</label>
+        <input
+          id="fd-amount"
+          type="number"
+          min="1"
+          step="any"
+          required
+          class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md px-3.5 py-2.5 font-mono text-lg font-semibold text-[#F4F4F6] focus:outline-none"
+        />
+      </div>
+
+      <!-- Concepto -->
+      <div class="space-y-1.5">
+        <label for="fd-concept" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Concepto</label>
+        <input
+          id="fd-concept"
+          type="text"
+          required
+          placeholder="Ej: Carga de nafta Keller 150"
+          class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md px-3 py-2 text-sm text-[#F4F4F6] focus:outline-none"
+        />
+      </div>
+
+      <!-- Detalle / Notas extendidas -->
+      <div class="space-y-1.5">
+        <label for="fd-detail" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Detalle / Notas extendidas</label>
+        <textarea
+          id="fd-detail"
+          rows="3"
+          placeholder="Comercio, comprobante, observaciones..."
+          class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md p-3 text-xs text-[#F4F4F6] placeholder-[#63636E] focus:outline-none leading-relaxed resize-y"
+        ></textarea>
+      </div>
+
+      <!-- Categoría y Cuenta -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label for="fd-category" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Categoría</label>
+          <select
+            id="fd-category"
+            class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md px-3 py-2 text-xs text-[#F4F4F6] focus:outline-none"
+          >
+            <option value="Comida & Mate">Comida & Mate</option>
+            <option value="Transporte & Moto">Transporte & Moto</option>
+            <option value="Servicios">Servicios</option>
+            <option value="Docencia / Trabajo">Docencia / Trabajo</option>
+            <option value="Proyectos">Proyectos</option>
+            <option value="Hardware">Hardware</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="fd-account" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Cuenta</label>
+          <select
+            id="fd-account"
+            class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md px-3 py-2 text-xs text-[#F4F4F6] focus:outline-none"
+          >
+            <option value="">Elegí la cuenta verificada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Fecha -->
+      <div class="space-y-1.5">
+        <label for="fd-date" class="block font-mono text-[11px] text-[#A1A1AA] uppercase">Fecha</label>
+        <input
+          id="fd-date"
+          type="date"
+          required
+          class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-md px-3 py-2 font-mono text-xs text-[#F4F4F6] focus:outline-none"
+        />
+      </div>
+    </form>
+
+    <div class="p-4 bg-[#0A0A0C] border-t border-[#222227] flex items-center justify-between gap-2 shrink-0">
+      
+
+      <label id="workspace-fin-confirm" class="text-xs text-[#A1A1AA]">
+        <input id="workspace-fin-verified" type="checkbox"> Verifiqué importe, fecha y cuenta
+      </label>
+      <button
+        type="submit"
+        form="financeDetailForm"
+        class="flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium transition-colors"
+      >
+        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+        <span>Guardar</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- DRAWER 3: BLOC RÁPIDO (NOTAS VOLÁTILES)                                 -->
+  <!-- ======================================================================= -->
+  <div id="scratchpadBackdrop" onclick="toggleScratchpadDrawer(false)" class="fixed inset-0 z-40 bg-black/75 hidden"></div>
+
+  <aside
+    id="scratchpadDrawer" inert
+    class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-[#111114] border-l border-[#222227] flex flex-col transform translate-x-full transition-transform duration-200 ease-out"
+    aria-label="Bloc rápido"
+  >
+    <div class="h-14 px-5 bg-[#0A0A0C] border-b border-[#222227] flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sticky-note" class="w-4 h-4 text-[#F4F4F6]"></i>
+        <h3 class="text-sm font-semibold text-[#F4F4F6]">Bloc rápido</h3>
+      </div>
+      <button onclick="toggleScratchpadDrawer(false)" class="p-1.5 rounded-md text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#18181C]">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-[11px] text-[#A1A1AA] uppercase">Notas volátiles de sesión</span>
+        <span class="font-mono text-[10px] text-[#63636E]">Autoguardado local</span>
+      </div>
+      <textarea
+        id="scratchpadTextarea"
+        rows="12"
+        oninput="saveScratchpad(this.value)"
+        placeholder="Anotá ideas al vuelo mientras trabajás..."
+        class="w-full bg-[#18181C] border border-[#222227] focus:border-[#32323A] rounded-lg p-3.5 text-xs text-[#F4F4F6] placeholder-[#63636E] focus:outline-none leading-relaxed resize-y"
+      ></textarea>
+      <div class="flex items-center gap-2">
+        <button
+          onclick="promoteScratchpadToInbox()"
+          class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium"
+        >
+          <i data-lucide="inbox" class="w-3.5 h-3.5"></i>
+          <span>Enviar primera línea a Entrada</span>
+        </button>
+        <button
+          onclick="saveScratchpad(''); document.getElementById('scratchpadTextarea').value='';"
+          class="px-3 py-2 rounded-md bg-[#18181C] border border-[#222227] text-xs text-[#A1A1AA]"
+        >
+          Limpiar
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- PALETA DE COMANDO RÁPIDO (CTRL+K)                                       -->
+  <!-- ======================================================================= -->
+  <div id="commandPaletteModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4 bg-black/80">
+    <div class="w-full max-w-xl bg-[#111114] border border-[#32323A] rounded-lg overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#222227] flex items-center gap-3">
+        <i data-lucide="terminal" class="w-4 h-4 text-[#A1A1AA]"></i>
+        <input
+          id="paletteInput"
+          type="text"
+          oninput="renderPaletteResults()"
+          placeholder="Ej: -4500 almuerzo | +20000 clase | o texto libre para tarea de hoy..."
+          class="w-full bg-transparent text-xs sm:text-sm text-[#F4F4F6] placeholder-[#63636E] focus:outline-none"
+        />
+        <kbd class="font-mono text-[10px] text-[#63636E] bg-[#0A0A0C] border border-[#222227] rounded px-1.5 py-0.5">ESC</kbd>
+      </div>
+      <div id="paletteResults" class="max-h-[320px] overflow-y-auto divide-y divide-[#222227]"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL PUENTE LOCAL PYTHON (herramientas/panel.py)                       -->
+  <!-- ======================================================================= -->
+  <div id="apiConnectionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80">
+    <div class="w-full max-w-lg bg-[#111114] border border-[#222227] rounded-lg p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#222227]">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#00E599]"></span>
+          <h3 class="font-mono text-xs font-semibold text-[#F4F4F6]">herramientas/panel.py · Backend Markdown</h3>
+        </div>
+        <button onclick="toggleApiModal(false)" class="text-[#A1A1AA] hover:text-[#F4F4F6]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-[#A1A1AA] leading-relaxed">
+        Las tareas y notas se guardan en la bóveda local. La Agenda usa la última captura del calendario principal. Los borradores de Finanzas se guardan en este navegador hasta su revisión.
+      </p>
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="toggleApiModal(false); navigateTo('maquina')" class="font-mono text-xs text-[#A1A1AA]">Herramientas de la bóveda</button>
+        <button onclick="toggleApiModal(false)" class="px-4 py-1.5 rounded-md bg-[#FFFFFF] text-[#0A0A0C] text-xs font-medium">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+<div id="priorityPopupModal" role="dialog" aria-modal="true" aria-label="Prioritario hoy" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80">
+    <div class="w-full max-w-2xl bg-[#111114] border border-[#32323A] rounded-xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#0A0A0C] border-b border-[#222227] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#FF5500]"></span>
+          <h3 class="text-sm font-semibold text-[#F4F4F6]">Prioritario hoy · Foco y urgencias</h3>
+        </div>
+        <button type="button" aria-label="Cerrar prioridades" onclick="togglePriorityPopup(false)" class="p-1.5 rounded-md text-[#8E8E98] hover:text-[#F4F4F6] hover:bg-[#18181C]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="priorityPopupBody" class="max-h-[70vh] overflow-y-auto divide-y divide-[#222227]"></div>
+      <div class="px-5 py-3 bg-[#0A0A0C] border-t border-[#222227] flex items-center justify-between gap-2">
+        <button type="button" onclick="togglePriorityPopup(false); openTaskBoard();" class="font-mono text-xs text-[#8E8E98] hover:text-[#F4F4F6]">
+          Abrir Tareas y Eventos ->
+        </button>
+        <button type="button" onclick="togglePriorityPopup(false); openTaskDetailDrawer(null, { fecha: TODAY_DATE, prioridad: 'Alta' });" class="px-3.5 py-1.5 rounded-md bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#0A0A0C] text-xs font-medium">
+          + Nueva prioridad
+        </button>
+      </div>
+    </div>
+  </div>
+  <dialog id="workspace-project-editor" class="workspace-dialog" aria-labelledby="workspace-project-editor-title">
+    <h2 id="workspace-project-editor-title" class="font-semibold">Nuevo proyecto</h2>
+    <p class="text-xs text-[#A1A1AA] mt-1">Creá la nota inicial y definí el próximo paso para poder avanzar.</p>
+    <form id="workspace-project-form" class="workspace-form !p-0 mt-4" onsubmit="saveProjectEditor(event)">
+      <label>Título
+        <input name="title" class="workspace-field" maxlength="200" required autocomplete="off">
+      </label>
+      <label>Área
+        <input name="area" class="workspace-field" maxlength="80" placeholder="Ej.: Personal, Estudio o Trabajo">
+      </label>
+      <label>Resultado buscado
+        <textarea name="result" class="workspace-field" rows="3" maxlength="2000" placeholder="Qué querés lograr con este proyecto"></textarea>
+      </label>
+      <label>Estado actual
+        <textarea name="current" class="workspace-field" rows="2" maxlength="2000" placeholder="Dónde estás hoy"></textarea>
+      </label>
+      <label>Próximo paso
+        <input name="next_step" class="workspace-field" maxlength="1000" placeholder="La próxima acción concreta">
+      </label>
+      <div class="workspace-controls">
+        <button type="button" class="workspace-button" onclick="byId('workspace-project-editor').close()">Cancelar</button>
+        <button type="submit" class="workspace-button">Crear proyecto</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="workspace-event-editor" class="workspace-dialog" aria-labelledby="workspace-event-editor-title">
+    <h2 id="workspace-event-editor-title" class="font-semibold">Nuevo evento</h2>
+    <p id="workspace-event-destination" class="text-xs"></p>
+    <form id="workspace-event-form" class="workspace-form !p-0 mt-3" onsubmit="saveCalendarEvent(event)">
+      <label>Título <input name="title" class="workspace-field" maxlength="200" required></label>
+      <div class="workspace-grid">
+        <label>Fecha <input name="date" class="workspace-field" type="date" required></label>
+        <label>Hora <input name="time" class="workspace-field" type="time" onchange="toggleEventDuration()"></label>
+      </div>
+      <div class="workspace-grid">
+        <label>Duración
+          <select name="minutes" class="workspace-field">
+            <optgroup label="Minutos">
+              <option value="5">5 minutos</option>
+              <option value="10">10 minutos</option>
+              <option value="15">15 minutos</option>
+              <option value="20">20 minutos</option>
+              <option value="30">30 minutos</option>
+              <option value="45">45 minutos</option>
+            </optgroup>
+            <optgroup label="Horas">
+              <option value="60" selected>1 hora</option>
+              <option value="90">1 hora y 30 minutos</option>
+              <option value="120">2 horas</option>
+              <option value="180">3 horas</option>
+              <option value="240">4 horas</option>
+              <option value="360">6 horas</option>
+              <option value="480">8 horas</option>
+              <option value="720">12 horas</option>
+              <option value="1440">24 horas</option>
+            </optgroup>
+          </select>
+        </label>
+      </div>
+      <fieldset class="event-palette">
+        <legend>Color del evento</legend>
+        <label><input type="radio" name="color" value="" checked><span class="event-swatch" aria-hidden="true"></span>Del calendario</label>
+        <label><input type="radio" name="color" value="Personal"><span class="event-swatch" style="--swatch:#e67c73" aria-hidden="true"></span>Coral</label>
+        <label><input type="radio" name="color" value="Facultad UTN"><span class="event-swatch" style="--swatch:#f6bf26" aria-hidden="true"></span>Amarillo</label>
+        <label><input type="radio" name="color" value="Escuela ProA"><span class="event-swatch" style="--swatch:#039be5" aria-hidden="true"></span>Azul</label>
+        <label><input type="radio" name="color" value="Hacking"><span class="event-swatch" style="--swatch:#33b679" aria-hidden="true"></span>Verde</label>
+        <label><input type="radio" name="color" value="Proyectos"><span class="event-swatch" style="--swatch:#8e24aa" aria-hidden="true"></span>Violeta</label>
+        <label><input type="radio" name="color" value="Sistema"><span class="event-swatch" style="--swatch:#616161" aria-hidden="true"></span>Gris</label>
+      </fieldset>
+      <label>Descripción <textarea name="description" class="workspace-field" rows="2" maxlength="4000"></textarea></label>
+      <p class="text-xs">Dejá vacía la hora si el evento es de todo el día.</p>
+      <p id="workspace-event-error" class="text-xs text-[#FF9A75]" role="alert"></p>
+      <div class="workspace-controls">
+        <button type="button" id="workspace-event-editor-delete" class="workspace-button text-[#FF9A75]" hidden onclick="deleteCalendarEvent(eventIntent, this)">Eliminar evento</button>
+        <button type="button" class="workspace-button" onclick="byId('workspace-event-editor').close()">Cancelar</button>
+        <button type="submit" id="workspace-event-submit" class="workspace-button">Guardar evento</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="workspace-event-dialog" class="workspace-dialog" aria-labelledby="workspace-event-title">
+    <h2 id="workspace-event-title" class="font-semibold"></h2>
+    <p id="workspace-event-time"></p>
+    <p id="workspace-event-status" class="text-xs"></p>
+    <form method="dialog" class="workspace-controls">
+      <a id="workspace-event-link" class="workspace-button" target="_blank" rel="noopener noreferrer">Abrir en Google Calendar</a>
+      <button class="workspace-button">Cerrar</button>
+    </form>
+  </dialog>
+  <dialog id="workspace-note-dialog" class="workspace-dialog" aria-labelledby="workspace-note-dialog-title">
+    <h2 id="workspace-note-dialog-title" class="font-semibold">Nueva nota de estudio</h2>
+    <form onsubmit="saveNewStudyNote(event)" class="space-y-3 mt-3">
+      <label class="block text-xs text-[#A1A1AA]">Título
+        <input id="workspace-new-note-title" class="workspace-field block w-full mt-1" required maxlength="50">
+      </label>
+      <div class="workspace-controls">
+        <button type="button" class="workspace-button" onclick="byId('workspace-note-dialog').close()">Cancelar</button>
+        <button type="submit" class="workspace-button">Crear nota</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="workspace-attachment-editor" class="workspace-dialog attachment-editor" aria-labelledby="attachment-editor-heading">
+    <header class="attachment-editor-header"><div><p class="workspace-card-kicker">Adjunto original</p><h2 id="attachment-editor-heading" class="font-semibold">Configurar nota</h2></div><button type="button" class="workspace-button" aria-label="Cancelar adjunto" onclick="closeAttachmentEditor()">×</button></header>
+    <p id="attachment-editor-file" class="attachment-file"></p>
+    <form id="workspace-attachment-editor-form" class="workspace-form !p-0 mt-4" onsubmit="saveAttachmentEditor(event)">
+      <label>Título<input id="attachment-editor-title" name="title" class="workspace-field" maxlength="200" required></label>
+      <label>Descripción y contexto<textarea name="description" class="workspace-field" rows="3" maxlength="4000"></textarea></label>
+      <div class="workspace-grid"><label>Proyecto<select id="attachment-editor-project" name="project" class="workspace-field"></select></label><label>Estado<select name="status" class="workspace-field"><option value="pendiente">Pendiente</option><option value="revisado">Revisado</option></select></label></div>
+      <label>Origen<input name="origin" class="workspace-field" maxlength="200" placeholder="Ej. Apunte de clase"></label>
+      <div class="workspace-grid"><label>Revisado<input name="reviewed" type="date" class="workspace-field"></label><label>Transcripción<select name="transcription_status" class="workspace-field"><option value="pendiente">Pendiente</option><option value="revisada">Revisada</option></select></label></div>
+      <label>Fuentes (una por línea)<textarea name="sources" class="workspace-field" rows="2" maxlength="4000"></textarea></label>
+      <p id="attachment-editor-status" class="attachment-status" role="status" aria-live="polite"></p>
+      <div class="workspace-controls"><button type="button" class="workspace-button" onclick="closeAttachmentEditor()">Cancelar</button><button type="submit" class="workspace-button attachment-save">Guardar original y nota</button></div>
+    </form>
+  </dialog>
+  <div id="attachment-drop-overlay" class="attachment-drop-overlay" hidden aria-hidden="true"><div><i data-lucide="paperclip"></i><strong>Soltá el archivo para configurar la nota</strong><span>JPG, PNG, HEIC o PDF · hasta 8 MB</span></div></div>
+  <div id="app-loading" class="app-loading" role="status" aria-live="polite"><div><span class="loading-orbit" aria-hidden="true"></span><strong>Cargando Bóveda Personal</strong><span>Preparando tu espacio de trabajo…</span></div></div>
+  <dialog id="second-brain-welcome" class="m-auto w-[min(92vw,34rem)] border border-[#32323A] bg-[#111114] p-0 text-[#F4F4F6] backdrop:bg-black/70">
+    <form method="dialog" class="p-6 space-y-4">
+      <div class="flex items-center gap-2 text-[#F4F4F6]"><i data-lucide="sparkles" class="w-4 h-4"></i><h1 class="text-base font-semibold">Bóveda lista para revisar</h1></div>
+      <p class="text-sm leading-relaxed text-[#A1A1AA]">El análisis permanece apagado hasta que lo confirmes. Cuando esté instalado, el modelo trabajará únicamente en esta PC.</p>
+      <div class="flex flex-wrap gap-2"><button type="button" class="workspace-button" onclick="sessionStorage.setItem('boveda-startup-choice','later'); this.closest('dialog').close()">Revisar después</button><button type="button" class="workspace-button" onclick="sessionStorage.setItem('boveda-startup-choice','quick'); this.closest('dialog').close(); navigateTo('maquina'); runSecondBrain(this)">Revisión rápida</button></div>
+    </form>
+  </dialog>
+  <dialog id="second-brain-chat" class="m-auto w-[min(94vw,42rem)] border border-[#32323A] bg-[#111114] p-0 text-[#F4F4F6] backdrop:bg-black/70">
+    <form method="dialog" class="p-5 border-b border-[#222227] flex items-center justify-between gap-3"><div><h1 id="secondBrainChatTitle" class="text-sm font-semibold"></h1><p id="secondBrainChatEvidence" class="mt-1 text-xs text-[#A1A1AA]"></p></div><button class="workspace-button">Cerrar</button></form>
+    <div id="secondBrainChatHistory" class="max-h-72 overflow-y-auto whitespace-pre-wrap p-5 text-sm leading-relaxed text-[#F4F4F6]"></div>
+    <form onsubmit="sendSecondBrainChat(event)" class="flex gap-2 border-t border-[#222227] p-4"><input id="secondBrainChatId" type="hidden"><label class="sr-only" for="secondBrainChatMessage">Mensaje para IA local</label><input id="secondBrainChatMessage" class="min-w-0 flex-1 rounded-md border border-[#32323A] bg-[#0A0A0C] px-3 py-2 text-sm" placeholder="Preguntá por la evidencia o pedí un plan…"><button class="workspace-button" type="submit">Enviar</button></form>
+  </dialog>
+  <dialog id="research-request-dialog" class="m-auto w-[min(92vw,34rem)] border border-[#36514C] bg-[#111114] p-0 text-[#F4F4F6] backdrop:bg-black/70" aria-labelledby="research-request-heading">
+    <form onsubmit="submitResearchRequest(event)" class="space-y-4 p-6">
+      <input id="researchRequestProposalId" type="hidden">
+      <div><p class="font-mono text-[10px] uppercase tracking-wide text-[#8FE5D2]">Acción con confirmación</p><h1 id="research-request-heading" class="mt-1 text-base font-semibold">Aprobar investigación</h1><p class="mt-2 text-sm leading-6 text-[#A1A1AA]">La IA local registra el objetivo. No se consulta la web hasta elegir y habilitar una fuente de búsqueda.</p></div>
+      <label class="block text-xs font-medium text-[#D9E8E5]">Título<input id="researchRequestTitle" required maxlength="200" class="mt-1.5 min-h-11 w-full rounded-md border border-[#32323A] bg-[#0A0A0C] px-3 text-sm text-[#F4F4F6] focus:border-[#74D6C2] focus:outline-none"></label>
+      <label class="block text-xs font-medium text-[#D9E8E5]">Qué tiene que verificar<textarea id="researchRequestQuestion" required rows="4" maxlength="1200" class="mt-1.5 w-full rounded-md border border-[#32323A] bg-[#0A0A0C] px-3 py-2 text-sm leading-6 text-[#F4F4F6] focus:border-[#74D6C2] focus:outline-none"></textarea></label>
+      <div class="flex flex-wrap justify-end gap-2 border-t border-[#222227] pt-4"><button type="button" onclick="this.closest('dialog').close()" class="min-h-11 rounded-md px-3 text-xs font-medium text-[#B6CBC7] hover:bg-[#18181C]">Cancelar</button><button type="submit" class="workspace-button">Aprobar solicitud</button></div>
+    </form>
+  </dialog>
+  <!-- TOAST SUTIL -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ======================================================================= -->
+  <!-- BOTTOM NAV BAR — iPhone / small tablet táctil (< 768px)                -->
+  <!-- ======================================================================= -->
+  <nav id="bottomNav" aria-label="Navegación principal" role="navigation">
+    <button onclick="navigateTo('inicio')" data-bottom-nav="inicio" class="nav-bottom-item flex flex-col items-center gap-0.5 px-2 py-2 text-[#63636E] hover:text-[#F4F4F6] transition-colors min-w-[52px]" aria-label="Inicio">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span class="text-[9px] font-mono">Inicio</span>
+    </button>
+    <button onclick="navigateTo('agenda')" data-bottom-nav="agenda" class="nav-bottom-item flex flex-col items-center gap-0.5 px-2 py-2 text-[#63636E] hover:text-[#F4F4F6] transition-colors min-w-[52px]" aria-label="Agenda">
+      <i data-lucide="calendar" class="w-5 h-5"></i>
+      <span class="text-[9px] font-mono">Agenda</span>
+    </button>
+    <button onclick="openTaskBoard()" data-bottom-nav="tareas" class="nav-bottom-item flex flex-col items-center gap-0.5 px-2 py-2 text-[#63636E] hover:text-[#F4F4F6] transition-colors min-w-[52px]" aria-label="Tareas">
+      <i data-lucide="list-todo" class="w-5 h-5"></i>
+      <span class="text-[9px] font-mono">Tareas</span>
+    </button>
+    <button onclick="navigateTo('proyectos')" data-bottom-nav="proyectos" class="nav-bottom-item flex flex-col items-center gap-0.5 px-2 py-2 text-[#63636E] hover:text-[#F4F4F6] transition-colors min-w-[52px]" aria-label="Proyectos">
+      <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+      <span class="text-[9px] font-mono">Proyectos</span>
+    </button>
+    <button onclick="navigateTo('finanzas')" data-bottom-nav="finanzas" class="nav-bottom-item flex flex-col items-center gap-0.5 px-2 py-2 text-[#63636E] hover:text-[#F4F4F6] transition-colors min-w-[52px]" aria-label="Finanzas">
+      <i data-lucide="wallet" class="w-5 h-5"></i>
+      <span class="text-[9px] font-mono">Finanzas</span>
+    </button>
+    <button onclick="navigateTo('entrada')" data-bottom-nav="entrada" class="nav-bottom-item flex flex-col items-center gap-0.5 px-2 py-2 text-[#63636E] hover:text-[#F4F4F6] transition-colors min-w-[52px]" aria-label="Entrada">
+      <i data-lucide="inbox" class="w-5 h-5"></i>
+      <span class="text-[9px] font-mono">Entrada</span>
+    </button>
+    <button onclick="navigateTo('estudio')" data-bottom-nav="estudio" class="nav-bottom-item flex flex-col items-center gap-0.5 px-2 py-2 text-[#63636E] hover:text-[#F4F4F6] transition-colors min-w-[52px]" aria-label="Estudio">
+      <i data-lucide="file-text" class="w-5 h-5"></i>
+      <span class="text-[9px] font-mono">Estudio</span>
+    </button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT DE APLICACIÓN Y ESTADO PERSISTENTE                           -->
+  <!-- ======================================================================= -->
+  
+  <script src="/boveda-workspace.js"></script>
+  <script src="/boveda-data.js"></script>
+  <script src="/boveda-sections.js"></script>
+  <script src="/boveda-calendar.js"></script>
+  <script src="/anime.umd.min.js"></script>
+  <script src="/boveda-motion.js"></script>
+  <script src="/boveda-pwa.js"></script>
+</body>
+</html>

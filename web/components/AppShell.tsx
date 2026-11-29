@@ -7,6 +7,7 @@ import SyncStatus from '@/components/SyncStatus';
 const NAV = [
   { href: '/', label: 'Inicio', icon: '⌂' },
   { href: '/tareas', label: 'Tareas', icon: '☑' },
+  { href: '/agenda', label: 'Agenda', icon: '◷' },
   { href: '/proyectos', label: 'Proyectos', icon: '□' },
   { href: '/entrada', label: 'Entrada', icon: '＋' },
   { href: '/actividad', label: 'Actividad', icon: '≡' },

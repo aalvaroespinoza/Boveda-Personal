@@ -9,7 +9,7 @@ import type { ProjectRow, TaskRow as Task } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-export default async function TareasPage() {
+export default async function TareasPage({ searchParams }: { searchParams: Promise<{ foco?: string }> }) {
   const supabase = await createClientOrNull();
   if (!supabase) return null;
 
@@ -40,6 +40,8 @@ export default async function TareasPage() {
   );
 
   const pending = tasks.filter((task) => task.status !== 'completed');
+  const params = await searchParams;
+  const focusToday = params.foco === 'hoy';
   const completed = tasks
     .filter((task) => task.status === 'completed')
     .slice(0, 8);
@@ -84,7 +86,7 @@ export default async function TareasPage() {
 
       <div className="split section-gap">
         <div className="stack">
-          {groups.map((group) => (
+          {groups.filter((group) => !focusToday || group.title === 'Hoy y vencidas').map((group) => (
             <Panel key={group.title} title={group.title}>
               {group.items.length ? (
                 group.items.map((task) => (

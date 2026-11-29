@@ -99,11 +99,11 @@ export default async function HomePage() {
       <div className="split-home">
         <div className="stack">
           <Panel
-            title="Necesita tu atención"
+            title="Prioritario hoy"
             description="Acciones que podés resolver o retomar ahora."
             action={
-              <Link className="link-action" href="/tareas">
-                Ver tareas →
+              <Link className="link-action" href="/tareas?foco=hoy">
+                Abrir prioritarios →
               </Link>
             }
           >
@@ -140,7 +140,7 @@ export default async function HomePage() {
           >
             {projects.length ? (
               projects.slice(0, 5).map((project) => (
-                <div key={project.id} className="row project-row">
+                <Link key={project.id} href={`/proyectos/${project.id}`} className="row project-row row-link">
                   <div className="row-main">
                     <div className="row-title">{project.title}</div>
                     <div className="row-meta">
@@ -158,7 +158,7 @@ export default async function HomePage() {
                       </div>
                     ) : null}
                   </div>
-                </div>
+                </Link>
               ))
             ) : (
               <EmptyState
@@ -210,6 +210,11 @@ export default async function HomePage() {
                       ? formatDateTime(summary.lastSync)
                       : 'Sin sync'}
                 </span>
+              </Link>
+              <Link className="space" href="/agenda">
+                <small>Tiempo</small>
+                <strong>Agenda</strong>
+                <span>Un calendario por colores</span>
               </Link>
             </div>
           </Panel>

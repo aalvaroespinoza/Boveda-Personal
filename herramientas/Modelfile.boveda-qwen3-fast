@@ -1,0 +1,29 @@
+FROM qwen3:4b
+
+# Perfil para el chat cotidiano: reutiliza los pesos descargados y consulta
+# explícitamente la bandera `think` que Ollama entrega a las plantillas.
+TEMPLATE """{{- $lastUserIdx := -1 -}}
+{{- range $idx, $msg := .Messages -}}
+{{- if eq $msg.Role "user" }}{{ $lastUserIdx = $idx }}{{ end -}}
+{{- end -}}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end -}}
+{{- range $i, $_ := .Messages -}}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}{{ if and $.IsThinkSet (eq $i $lastUserIdx) }}{{ if $.Think }} /think{{ else }} /no_think{{ end }}{{ end }}<|im_end|>
+{{- else if eq .Role "assistant" }}<|im_start|>assistant
+{{ if and $.IsThinkSet .Thinking }}<think>{{ .Thinking }}</think>
+{{ end }}{{ .Content }}{{ if not $last }}<|im_end|>{{ end }}
+{{- end -}}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+{{ if $.Think }}<think>
+{{ end }}{{ end -}}
+{{- end -}}
+"""
+
+PARAMETER temperature 0.3
+PARAMETER repeat_penalty 1
+PARAMETER stop <|im_start|>
+PARAMETER stop <|im_end|>
