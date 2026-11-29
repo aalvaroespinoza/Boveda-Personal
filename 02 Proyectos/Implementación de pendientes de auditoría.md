@@ -17,6 +17,8 @@ Que los mecanismos técnicos de la bóveda sean seguros y verificables, y que lo
 
 ## Estado actual
 
+Actualización de Codex del 29-11-2026. El lanzador nativo ahora incorpora el icono visual de Bóveda Personal tanto en la ventana como en el ejecutable de Windows. El recurso `.ico` se genera localmente desde el icono PWA mediante un script reproducible. Verificación: `cargo check` correcto.
+
 Actualización de Codex del 29-11-2026. Se publicó en GitHub el commit `9227fe3` con los cambios nuevos: panel y Segundo Cerebro, app nativa, scripts de operación, pruebas, PWA, vistas web y registros de automatización. Las cachés compiladas de Python se excluyeron del control de versiones; el código fuente y sus activos sí se incorporaron. La persona autorizó explícitamente incluir los registros derivados de Gmail y Calendar (identificadores, enlaces y títulos de agenda); `origin/main` quedó actualizado.
 
 Actualización de Codex del 29-11-2026. Se redujo la latencia de IA local. Causa comprobada: la plantilla instalada de `qwen3:4b` abría `<think>` de forma incondicional, por lo que consumía la respuesta en razonamiento y la interfaz esperaba hasta terminar. El chat ahora usa ChatML local explícito con razonamiento cerrado y elimina ese residuo antes de mostrar la respuesta. Prueba del endpoint real: respuesta directa en español en 1,87 s, frente a la generación anterior que agotaba 256 tokens de razonamiento sin respuesta final. Verificación: 4 pruebas correctas, compilación Python y sintaxis JavaScript. No se enviaron datos fuera de la PC.
