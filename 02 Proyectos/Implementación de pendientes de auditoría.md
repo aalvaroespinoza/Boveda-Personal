@@ -17,7 +17,7 @@ Que los mecanismos técnicos de la bóveda sean seguros y verificables, y que lo
 
 ## Estado actual
 
-Actualización de Codex del 29-11-2026. Se creó localmente el commit de publicación de los cambios nuevos: panel y Segundo Cerebro, app nativa, scripts de operación, pruebas, PWA, vistas web y registros de automatización. Las cachés compiladas de Python se excluyeron del control de versiones; el código fuente y sus activos sí se incorporan. El envío a GitHub quedó pendiente de autorización explícita porque incluye registros derivados de Gmail y Calendar (identificadores, enlaces y títulos de agenda).
+Actualización de Codex del 29-11-2026. Se publicó en GitHub el commit `9227fe3` con los cambios nuevos: panel y Segundo Cerebro, app nativa, scripts de operación, pruebas, PWA, vistas web y registros de automatización. Las cachés compiladas de Python se excluyeron del control de versiones; el código fuente y sus activos sí se incorporaron. La persona autorizó explícitamente incluir los registros derivados de Gmail y Calendar (identificadores, enlaces y títulos de agenda); `origin/main` quedó actualizado.
 
 Actualización de Codex del 29-11-2026. Se redujo la latencia de IA local. Causa comprobada: la plantilla instalada de `qwen3:4b` abría `<think>` de forma incondicional, por lo que consumía la respuesta en razonamiento y la interfaz esperaba hasta terminar. El chat ahora usa ChatML local explícito con razonamiento cerrado y elimina ese residuo antes de mostrar la respuesta. Prueba del endpoint real: respuesta directa en español en 1,87 s, frente a la generación anterior que agotaba 256 tokens de razonamiento sin respuesta final. Verificación: 4 pruebas correctas, compilación Python y sintaxis JavaScript. No se enviaron datos fuera de la PC.
 
@@ -95,7 +95,7 @@ Se reportó un fallo después del login sin mensaje concreto. Se agregó `/api/h
 
 ## Próximo paso
 
-Decidir si los registros derivados de Gmail y Calendar pueden enviarse a GitHub junto con el commit local `26129be`; tras esa autorización, comprobar la publicación y continuar con la revisión visual pendiente de Segundo Cerebro en la aplicación nativa.
+Continuar con la revisión visual pendiente de Segundo Cerebro en la aplicación nativa.
 
 Recargar Bóveda Personal y comprobar Proyectos tras la recuperación del panel local. Después, abrir `Segundo Cerebro` para revisar en escritorio y móvil el radar, la cola de investigación y la conversación. Confirmar el consentimiento para probar la conversación `IA local`, el diálogo de solicitud de investigación y la vida de las propuestas. Elegir luego la fuente web autorizada para ejecutar solicitudes pendientes. El lanzador nativo, sus accesos y `qwen3:4b` ya están preparados.
 
