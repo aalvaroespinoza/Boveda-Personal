@@ -6,5 +6,6 @@ __pycache__/
 
 # Artefactos locales de compilación de la aplicación Rust.
 apps/boveda-desktop/target/
+apps/boveda-desktop/target-icon-build/
 
 .obsidian/plugins/
